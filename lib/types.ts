@@ -173,3 +173,27 @@ export interface Coupon {
   description: string;
   active: boolean;
 }
+
+// Admin-managed pop-up announcements shown on the storefront
+export type PopupFrequency = "session" | "once" | "always";
+export type PopupPlacement = "all" | "home";
+
+export interface Popup {
+  id: string;
+  title: string;
+  message: string;
+  imageUrl?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  /** How long the pop-up stays before closing itself, in seconds */
+  durationSec: number;
+  /** Wait this long after the page is ready before showing, in seconds */
+  delaySec: number;
+  placement: PopupPlacement;
+  frequency: PopupFrequency;
+  /** Optional schedule, as YYYY-MM-DD (inclusive) */
+  startDate?: string;
+  endDate?: string;
+  active: boolean;
+  createdAt: string;
+}

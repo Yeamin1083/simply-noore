@@ -9,6 +9,7 @@ import {
   SiteSettings,
   JournalArticle,
   Coupon,
+  Popup,
 } from "./types";
 import { PRODUCTS, ARTICLES as INITIAL_ARTICLES } from "./data";
 
@@ -30,6 +31,22 @@ export const INITIAL_COUPONS: Coupon[] = [
   { code: "NOORE10", discountPercent: 10, description: "10% Welcome privilege on first atelier order", active: true },
   { code: "EID2026", discountPercent: 15, description: "15% Eid Festive Celebration privilege", active: true },
   { code: "ATELIERVIP", discountPercent: 20, description: "20% Exclusive atelier patrons invitation", active: true },
+];
+
+export const INITIAL_POPUPS: Popup[] = [
+  {
+    id: "popup-eid-edit",
+    title: "The Eid edit is here",
+    message: "New abayas and three-piece sets in soft festive tones. Order by 12 March for delivery before Eid.",
+    ctaLabel: "Shop the edit",
+    ctaHref: "/shop",
+    durationSec: 5,
+    delaySec: 2,
+    placement: "all",
+    frequency: "session",
+    active: false,
+    createdAt: "2026-12-01T00:00:00.000Z",
+  },
 ];
 
 export const INITIAL_ORDERS: OrderItem[] = [
@@ -138,6 +155,11 @@ interface StoreContextType {
   appliedCoupon: Coupon | null;
   applyCoupon: (code: string) => { success: boolean; message: string; discountPercent?: number };
   removeCoupon: () => void;
+  // Pop-ups management
+  popups: Popup[];
+  savePopup: (popup: Popup) => void;
+  deletePopup: (id: string) => void;
+  togglePopup: (id: string) => void;
   discountAmount: number;
   finalCartTotal: number;
 }
@@ -159,6 +181,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [articles, setArticles] = useState<JournalArticle[]>(INITIAL_ARTICLES as JournalArticle[]);
   const [coupons, setCoupons] = useState<Coupon[]>(INITIAL_COUPONS);
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [popups, setPopups] = useState<Popup[]>(INITIAL_POPUPS);
 
   // Load persisted settings
   useEffect(() => {
@@ -212,6 +235,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(savedCoupons);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setCoupons(parsed);
+        }
+      }
+
+      const savedPopups = localStorage.getItem("sn_popups");
+      if (savedPopups) {
+        const parsed = JSON.parse(savedPopups);
+        if (Array.isArray(parsed)) {
+          setPopups(parsed);
         }
       }
 
@@ -496,6 +527,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   };
 
+  // POP-UP MANAGEMENT METHODS
+  const persistPopups = (next: Popup[]) => {
+    try {
+      localStorage.setItem("sn_popups", JSON.stringify(next));
+    } catch {
+      // storage full (large uploaded image) or unavailable
+    }
+    return next;
+  };
+
+  const savePopup = (popup: Popup) => {
+    setPopups((prev) => {
+      const exists = prev.some((p) => p.id === popup.id);
+      return persistPopups(exists ? prev.map((p) => (p.id === popup.id ? popup : p)) : [popup, ...prev]);
+    });
+  };
+
+  const deletePopup = (id: string) => {
+    setPopups((prev) => persistPopups(prev.filter((p) => p.id !== id)));
+  };
+
+  const togglePopup = (id: string) => {
+    setPopups((prev) => persistPopups(prev.map((p) => (p.id === id ? { ...p, active: !p.active } : p))));
+  };
+
   const cartTotal = cart.reduce(
     (acc, item) => acc + item.price * item.quantity,
     0
@@ -557,6 +613,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         appliedCoupon,
         applyCoupon,
         removeCoupon,
+        popups,
+        savePopup,
+        deletePopup,
+        togglePopup,
         discountAmount,
         finalCartTotal,
       }}

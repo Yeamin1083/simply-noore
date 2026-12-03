@@ -23,65 +23,48 @@ import {
   Sparkles,
   BookOpen,
   Tag,
+  Megaphone,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { assetPath } from "@/lib/utils";
 
-function AdminSidebarNav({
-  navSections,
-  setMobileMenuOpen,
-}: {
-  navSections: Array<{
-    group: string;
-    items: Array<{
-      label: string;
-      href: string;
-      icon: any;
-      badge?: string;
-    }>;
-  }>;
-  setMobileMenuOpen: (open: boolean) => void;
-}) {
+type NavItem = { label: string; href: string; icon: any; badge?: string };
+type NavSection = { group: string; items: NavItem[] };
+
+function AdminNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get("tab") || "overview";
+  const onAdmin = pathname === "/admin" || pathname === "/admin/" || !!pathname?.endsWith("/admin/") || !!pathname?.endsWith("/admin");
 
   return (
-    <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
-      {navSections.map((sec, idx) => (
-        <div key={idx} className="space-y-1">
-          <h4 className="px-3 text-[10px] uppercase tracking-wider font-semibold text-muted font-mono">
-            {sec.group}
-          </h4>
+    <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Admin">
+      {sections.map((sec) => (
+        <div key={sec.group}>
+          <p className="px-3 mb-1 text-[11px] font-medium text-muted">{sec.group}</p>
           <ul className="space-y-0.5">
-            {sec.items.map((item, itemIdx) => {
+            {sec.items.map((item) => {
               const Icon = item.icon;
-              let isActive = false;
-              if (item.href === "/admin") {
-                isActive = currentTab === "overview" && (pathname === "/admin" || pathname?.endsWith("/admin/"));
-              } else if (item.href.includes("?tab=")) {
-                const itemTab = item.href.split("?tab=")[1];
-                isActive = currentTab === itemTab;
-              } else {
-                isActive = pathname === item.href;
-              }
-
+              const tab = item.href.includes("?tab=") ? item.href.split("?tab=")[1] : "overview";
+              const isActive = onAdmin && currentTab === tab;
               return (
-                <li key={itemIdx}>
+                <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                    onClick={onNavigate}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                       isActive
-                        ? "bg-accent/15 text-accent-ink font-semibold border-l-2 border-accent-ink"
-                        : "text-muted hover:text-text hover:bg-surface-2/50"
+                        ? "bg-surface-2 text-text font-semibold shadow-[inset_3px_0_0_var(--accent-ink)]"
+                        : "text-muted hover:text-text hover:bg-surface-2/60"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                       <span>{item.label}</span>
                     </span>
                     {item.badge && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 font-semibold">
+                      <span className="min-w-[22px] text-center text-[11px] px-1.5 py-0.5 rounded-full bg-accent/25 text-accent-ink font-semibold">
                         {item.badge}
                       </span>
                     )}
@@ -101,221 +84,126 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const { theme, toggleTheme } = useStore();
+  const { theme, toggleTheme, orders, products, popups } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navSections: Array<{
-    group: string;
-    items: Array<{
-      label: string;
-      href: string;
-      icon: any;
-      badge?: string;
-    }>;
-  }> = [
+  const openOrders = orders.filter((o) => o.status !== "Delivered" && o.status !== "Cancelled").length;
+  const livePopups = popups.filter((p) => p.active).length;
+
+  const sections: NavSection[] = [
     {
       group: "Overview",
+      items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }],
+    },
+    {
+      group: "Catalogue",
       items: [
-        { label: "Operations Console", href: "/admin", icon: LayoutDashboard },
+        { label: "Products", href: "/admin?tab=products", icon: Package, badge: String(products.length) },
+        { label: "Blog & stories", href: "/admin?tab=journal", icon: BookOpen },
       ],
     },
     {
-      group: "Catalogue & Content",
+      group: "Sales",
       items: [
-        { label: "Silhouettes & Pieces", href: "/admin?tab=products", icon: Package },
-        { label: "Journal & Editorial", href: "/admin?tab=journal", icon: BookOpen },
-        { label: "Fabric Library", href: "/fabrics", icon: Layers },
+        { label: "Orders", href: "/admin?tab=orders", icon: ShoppingBag, badge: openOrders ? String(openOrders) : undefined },
+        { label: "Coupons", href: "/admin?tab=coupons", icon: Tag },
       ],
     },
     {
-      group: "Sales & Dispatch",
-      items: [
-        { label: "Live Orders Queue", href: "/admin?tab=orders", icon: ShoppingBag },
-        { label: "Discount Coupons", href: "/admin?tab=coupons", icon: Tag },
-      ],
+      group: "Marketing",
+      items: [{ label: "Pop-ups", href: "/admin?tab=popups", icon: Megaphone, badge: livePopups ? String(livePopups) : undefined }],
     },
     {
-      group: "Creative Studio",
+      group: "Website",
       items: [
-        { label: "Scene Studio (WCAG)", href: "/admin?tab=scene", icon: Palette },
-      ],
-    },
-    {
-      group: "System & Governance",
-      items: [
-        { label: "Atelier Settings", href: "/admin?tab=settings", icon: Settings },
+        { label: "Colours & theme", href: "/admin?tab=scene", icon: Palette },
+        { label: "Store settings", href: "/admin?tab=settings", icon: Settings },
       ],
     },
   ];
 
+  const wordmark = assetPath(theme === "dark" ? "/logo/wordmark-light.png" : "/logo/wordmark-dark.png");
+
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row antialiased">
-      {/* Mobile Header */}
-      <header className="md:hidden flex items-center justify-between p-4 bg-surface border-b border-border/60 sticky top-0 z-50">
-        <div className="flex items-center gap-2">
+    <div className="admin-ui min-h-screen bg-bg text-text flex flex-col md:flex-row antialiased">
+      {/* Mobile header */}
+      <header className="md:hidden flex items-center justify-between gap-2 px-4 h-14 bg-surface border-b border-border sticky top-0 z-50">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg hover:bg-surface-2 border border-border/40 text-text"
-            aria-label="Toggle menu"
+            className="p-2 -ml-2 rounded-lg hover:bg-surface-2 text-text"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <span className="font-serif font-semibold text-lg text-text">
-            Simply <em>Nooré</em> <span className="text-xs uppercase font-sans tracking-widest text-muted">Admin</span>
-          </span>
+          <Link href="/admin" className="flex items-center gap-2 min-w-0" aria-label="Admin dashboard">
+            <img src={wordmark} alt="Simply Nooré" width={880} height={192} className="h-5 w-auto" />
+            <span className="text-xs text-muted">Admin</span>
+          </Link>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg hover:bg-surface-2 border border-border/40 text-text"
-            aria-label="Toggle theme"
+            className="p-2 rounded-lg hover:bg-surface-2 text-text"
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
           >
-            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4 text-amber-300" />}
+            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
-          <Link
-            href="/"
-            className="px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase rounded-full bg-accent text-bg"
-          >
-            Storefront
+          <Link href="/" className="adm-btn adm-btn-secondary !min-h-[34px] !px-3 !text-xs">
+            View store
           </Link>
         </div>
       </header>
 
-      {/* Admin Sidebar */}
+      {/* Sidebar (drawer on phones) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-surface border-r border-border/60 flex flex-col transition-transform duration-300 ease-in-out md:static md:translate-x-0 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-surface border-r border-border flex flex-col transition-transform duration-300 ease-in-out md:sticky md:top-0 md:h-screen md:z-auto md:w-64 md:translate-x-0 ${
+          mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
+        aria-label="Admin navigation"
       >
-        {/* Brand Header */}
-        <div className="p-6 border-b border-border/40 space-y-1">
-          <div className="flex items-center justify-between">
-            <Link href="/admin" className="font-serif text-2xl font-medium tracking-tight text-text">
-              Simply <em>Nooré</em>
-            </Link>
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" title="System Live" />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase font-mono tracking-widest text-accent-ink font-semibold">
-              Operations Console
-            </span>
-            <span className="text-[9px] px-1.5 py-0.2 rounded bg-surface-2 text-muted">v2.6</span>
-          </div>
+        <div className="px-6 h-16 flex items-center justify-between border-b border-border">
+          <Link href="/admin" className="flex items-center gap-2" aria-label="Admin dashboard">
+            <img src={wordmark} alt="Simply Nooré" width={880} height={192} className="h-6 w-auto" />
+          </Link>
+          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-2 text-muted">Admin</span>
         </div>
 
-        {/* Live Storefront Return Link */}
-        <div className="px-4 pt-4">
+        <Suspense fallback={<div className="flex-1" />}>
+          <AdminNav sections={sections} onNavigate={() => setMobileMenuOpen(false)} />
+        </Suspense>
+
+        <div className="p-3 border-t border-border space-y-1">
           <Link
             href="/"
-            className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-surface-2/60 hover:bg-surface-2 border border-border/40 text-xs text-text transition-colors group"
+            className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-muted hover:text-text hover:bg-surface-2/60 transition-colors"
           >
-            <span className="flex items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 text-accent-ink" />
-              <span className="font-medium">Live Storefront</span>
-            </span>
-            <ExternalLink className="h-3 w-3 text-muted group-hover:text-text transition-colors" />
+            <span>View store</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-        </div>
-
-        {/* Sidebar Navigation */}
-        <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
-          {navSections.map((sec, idx) => (
-            <div key={idx} className="space-y-1">
-              <h4 className="px-3 text-[10px] uppercase tracking-wider font-semibold text-muted font-mono">
-                {sec.group}
-              </h4>
-              <ul className="space-y-0.5">
-                {sec.items.map((item, itemIdx) => {
-                  const Icon = item.icon;
-                  const isActive = pathname === item.href || (item.href === "/admin" && pathname === "/admin");
-                  return (
-                    <li key={itemIdx}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                          isActive
-                            ? "bg-accent/15 text-accent-ink font-semibold border-l-2 border-accent-ink"
-                            : "text-muted hover:text-text hover:bg-surface-2/50"
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="h-4 w-4" />
-                          <span>{item.label}</span>
-                        </span>
-                        {item.badge && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 font-semibold">
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </nav>
-
-        {/* Footer Admin Info */}
-        <div className="p-4 border-t border-border/40 bg-surface-2/20 flex items-center justify-between text-xs">
-          <div className="space-y-0.5">
-            <p className="font-medium text-text text-[11px]">Dhaka Atelier Master</p>
-            <p className="text-[10px] text-muted">2FA Active • TOTP</p>
-          </div>
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg hover:bg-surface-2 border border-border/30 text-muted hover:text-text"
-            title="Toggle theme"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-muted hover:text-text hover:bg-surface-2/60 transition-colors"
           >
-            {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5 text-amber-300" />}
+            <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
+            {theme === "light" ? <Moon className="h-3.5 w-3.5" aria-hidden="true" /> : <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
           </button>
         </div>
       </aside>
 
-      {/* Main Admin Content Canvas */}
+      {/* Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Topbar */}
-        <header className="hidden md:flex items-center justify-between h-16 px-8 bg-surface border-b border-border/50 sticky top-0 z-30">
-          <div className="relative w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
-            <input
-              type="text"
-              placeholder="Search orders, phone, TrxID..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-bg border border-border/60 text-xs text-text placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent-ink"
-            />
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-600 font-medium">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span>Gulshan-2 Atelier Online</span>
-            </div>
-
-            <Link
-              href="/"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-text px-3 py-1.5 rounded-lg border border-border/50 hover:bg-surface-2 transition-colors"
-            >
-              <span>View Storefront</span>
-              <ExternalLink className="h-3 w-3" />
-            </Link>
-          </div>
-        </header>
-
-        {/* Page Content */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
-          {children}
-        </main>
+        <main className="flex-1 px-4 py-5 md:px-8 md:py-8">{children}</main>
       </div>
 
-      {/* Backdrop for mobile */}
+      {/* Backdrop for the phone drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 bg-[var(--overlay)] z-40 md:hidden"
           onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
         />
       )}
     </div>
