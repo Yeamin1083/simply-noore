@@ -21,29 +21,29 @@ import { useStore } from "@/lib/store";
 import { assetPath } from "@/lib/utils";
 import { QuickSearchModal } from "@/components/search/QuickSearchModal";
 
-type NavLinkItem = { href: string; en: string; bn: string };
+type NavLinkItem = { href: string; label: string };
 
 // One list of destinations, shared by the desktop menu and the mobile drawer
 const SHOP_LINKS: NavLinkItem[] = [
-  { href: "/shop", en: "All pieces", bn: "সকল পোশাক" },
-  { href: "/category/abayas", en: "Abayas", bn: "আবায়া" },
-  { href: "/category/three-piece-sets", en: "Three-piece sets", bn: "থ্রি পিস সেট" },
-  { href: "/category/corsets", en: "Corsets & belts", bn: "করসেট ও বেল্ট" },
-  { href: "/drops", en: "New drop", bn: "নতুন ড্রপ" },
+  { href: "/shop", label: "All pieces" },
+  { href: "/category/abayas", label: "Abayas" },
+  { href: "/category/three-piece-sets", label: "Three-piece sets" },
+  { href: "/category/corsets", label: "Corsets & belts" },
+  { href: "/drops", label: "New drop" },
 ];
 
 const EXPLORE_LINKS: NavLinkItem[] = [
-  { href: "/style-finder", en: "Style finder", bn: "স্টাইল ফাইন্ডার" },
-  { href: "/look-builder", en: "Build a look", bn: "লুক তৈরি করুন" },
-  { href: "/fabrics", en: "Fabric guide", bn: "ফেব্রিক গাইড" },
-  { href: "/journal", en: "Journal", bn: "জার্নাল" },
+  { href: "/style-finder", label: "Style finder" },
+  { href: "/look-builder", label: "Build a look" },
+  { href: "/fabrics", label: "Fabric guide" },
+  { href: "/journal", label: "Journal" },
 ];
 
 const HELP_LINKS: NavLinkItem[] = [
-  { href: "/track-order", en: "Track your order", bn: "অর্ডার ট্র্যাক করুন" },
-  { href: "/size-guide", en: "Size guide", bn: "সাইজ গাইড" },
-  { href: "/delivery-returns", en: "Delivery & returns", bn: "ডেলিভারি ও রিটার্ন" },
-  { href: "/contact", en: "Contact us", bn: "যোগাযোগ" },
+  { href: "/track-order", label: "Track your order" },
+  { href: "/size-guide", label: "Size guide" },
+  { href: "/delivery-returns", label: "Delivery & returns" },
+  { href: "/contact", label: "Contact us" },
 ];
 
 const normalisePath = (p?: string | null) => (p && p !== "/" ? p.replace(/\/$/, "") : "/");
@@ -53,8 +53,6 @@ export function Navbar() {
   const {
     theme,
     toggleTheme,
-    lang,
-    toggleLang,
     cartCount,
     wishlist,
     setIsCartOpen,
@@ -172,7 +170,7 @@ export function Navbar() {
                     shopActive || shopMenuOpen ? "text-[#DFCA9B]" : "opacity-90"
                   }`}
                 >
-                  {lang === "bn" ? "শপ" : "Shop"}
+                  Shop
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform duration-200 ${shopMenuOpen ? "rotate-180" : ""}`}
                     aria-hidden="true"
@@ -188,7 +186,7 @@ export function Navbar() {
                     <div className="w-[420px] grid grid-cols-2 gap-6 p-5 rounded-2xl bg-[#1C2620] dark:bg-[#121614] text-[#F6F3EA] border border-white/15 shadow-2xl normal-case tracking-normal">
                       <div>
                         <p className="text-[10px] uppercase tracking-[0.16em] text-[#C3CDBF] mb-2">
-                          {lang === "bn" ? "শপ" : "Shop"}
+                          Shop
                         </p>
                         <ul className="space-y-0.5">
                           {SHOP_LINKS.map((l) => (
@@ -200,7 +198,7 @@ export function Navbar() {
                                   isActive(l.href) ? "text-[#DFCA9B] font-semibold" : "text-[#F6F3EA]"
                                 }`}
                               >
-                                {lang === "bn" ? l.bn : l.en}
+                                {l.label}
                               </Link>
                             </li>
                           ))}
@@ -208,7 +206,7 @@ export function Navbar() {
                       </div>
                       <div>
                         <p className="text-[10px] uppercase tracking-[0.16em] text-[#C3CDBF] mb-2">
-                          {lang === "bn" ? "আবিষ্কার" : "Explore"}
+                          Explore
                         </p>
                         <ul className="space-y-0.5">
                           {EXPLORE_LINKS.map((l) => (
@@ -220,7 +218,7 @@ export function Navbar() {
                                   isActive(l.href) ? "text-[#DFCA9B] font-semibold" : "text-[#F6F3EA]"
                                 }`}
                               >
-                                {lang === "bn" ? l.bn : l.en}
+                                {l.label}
                               </Link>
                             </li>
                           ))}
@@ -240,7 +238,7 @@ export function Navbar() {
                     isActive(l.href) ? "text-[#DFCA9B] font-semibold" : "opacity-90"
                   }`}
                 >
-                  {lang === "bn" ? l.bn : l.en}
+                  {l.label}
                   {isActive(l.href) && (
                     <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-[#DFCA9B] rounded-full" />
                   )}
@@ -274,15 +272,6 @@ export function Navbar() {
               title="Search atelier collections"
             >
               <Search className="w-4 h-4" />
-            </button>
-
-            {/* Language Toggle */}
-            <button
-              onClick={toggleLang}
-              className="hidden sm:inline-flex items-center text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full border border-white/20 hover:bg-white/10 transition-colors"
-              aria-label="Switch language"
-            >
-              {lang === "en" ? "EN | বাং" : "বাং | EN"}
             </button>
 
             {/* Theme Toggle (Light / Dark) */}
@@ -386,15 +375,15 @@ export function Navbar() {
                 className="w-full flex items-center gap-2.5 px-4 py-3 rounded-xl bg-bg border border-border text-muted text-sm my-6 hover:text-text hover:border-text/30 transition-colors"
               >
                 <Search className="w-4 h-4" aria-hidden="true" />
-                <span>{lang === "bn" ? "পোশাক বা ফেব্রিক খুঁজুন" : "Search pieces or fabrics"}</span>
+                <span>Search pieces or fabrics</span>
               </button>
 
               {/* Navigation links, grouped the same way as the desktop menu */}
               <nav className="space-y-6 text-sm" aria-label="Site">
                 {[
-                  { title: lang === "bn" ? "শপ" : "Shop", links: SHOP_LINKS },
-                  { title: lang === "bn" ? "আবিষ্কার" : "Explore", links: EXPLORE_LINKS },
-                  { title: lang === "bn" ? "সহায়তা" : "Help", links: HELP_LINKS },
+                  { title: "Shop", links: SHOP_LINKS },
+                  { title: "Explore", links: EXPLORE_LINKS },
+                  { title: "Help", links: HELP_LINKS },
                 ].map((group) => (
                   <div key={group.title}>
                     <p className="px-3 mb-1 text-[10px] uppercase tracking-[0.16em] text-muted">{group.title}</p>
@@ -409,7 +398,7 @@ export function Navbar() {
                               isActive(l.href) ? "bg-surface-2/70 text-accent-ink font-semibold" : "text-text"
                             }`}
                           >
-                            <span>{lang === "bn" ? l.bn : l.en}</span>
+                            <span>{l.label}</span>
                             <ChevronRight className="w-4 h-4 text-muted" aria-hidden="true" />
                           </Link>
                         </li>
@@ -426,10 +415,10 @@ export function Navbar() {
                 >
                   <span className="flex items-center gap-2">
                     <Heart className="w-4 h-4" aria-hidden="true" />
-                    {lang === "bn" ? "পছন্দের তালিকা" : "Wishlist"}
+                    Wishlist
                   </span>
                   <span className="text-xs text-muted">
-                    {wishlist.length} {lang === "bn" ? "টি" : wishlist.length === 1 ? "piece" : "pieces"}
+                    {wishlist.length} {wishlist.length === 1 ? "piece" : "pieces"}
                   </span>
                 </Link>
               </nav>
@@ -439,28 +428,7 @@ export function Navbar() {
             <div className="pt-6 mt-6 border-t border-border space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs uppercase tracking-wider text-muted">
-                  {lang === "bn" ? "ভাষা" : "Language"}
-                </span>
-                <div className="inline-flex p-0.5 rounded-full border border-border bg-bg" role="group" aria-label="Language">
-                  {(["en", "bn"] as const).map((code) => (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => lang !== code && toggleLang()}
-                      aria-pressed={lang === code}
-                      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                        lang === code ? "bg-text text-bg" : "text-muted hover:text-text"
-                      }`}
-                    >
-                      {code === "en" ? "English" : "বাংলা"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs uppercase tracking-wider text-muted">
-                  {lang === "bn" ? "থিম" : "Appearance"}
+                  Appearance
                 </span>
                 <div className="inline-flex p-0.5 rounded-full border border-border bg-bg" role="group" aria-label="Appearance">
                   {(["light", "dark"] as const).map((mode) => (
@@ -474,7 +442,7 @@ export function Navbar() {
                       }`}
                     >
                       {mode === "light" ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
-                      {mode === "light" ? (lang === "bn" ? "লাইট" : "Light") : (lang === "bn" ? "ডার্ক" : "Dark")}
+                      {mode === "light" ? ("Light") : ("Dark")}
                     </button>
                   ))}
                 </div>
@@ -488,7 +456,7 @@ export function Navbar() {
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-espresso text-bg dark:bg-[#DFCA9B] dark:text-[#0C0F0E] text-xs uppercase tracking-widest font-semibold shadow-md"
               >
                 <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{lang === "bn" ? "হোয়াটসঅ্যাপে কথা বলুন" : "Chat on WhatsApp"}</span>
+                <span>Chat on WhatsApp</span>
               </a>
             </div>
           </div>

@@ -152,7 +152,7 @@ const LOOK_PIECES = [
 ];
 
 export default function HomePage() {
-  const { lang, addToCart, setQuickViewProduct } = useStore();
+  const { addToCart, setQuickViewProduct } = useStore();
 
   // Swatch / Tone state for hero piece
   const [activeSwatch, setActiveSwatch] = useState(0);
@@ -286,20 +286,18 @@ export default function HomePage() {
 
         {/* <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-border/80 dark:border-white/15 bg-surface/60 dark:bg-white/5 backdrop-blur-md text-[11px] uppercase tracking-[0.2em] font-semibold text-accent-ink dark:text-[#DFCA9B] mb-4">
           <Sparkles className="w-3 h-3 text-[#DFCA9B]" />
-          <span>{lang === "bn" ? "ফার্স্ট লাইট এডিট ২০২৬" : "The First Light Edit · 2026"}</span>
+          <span>The First Light Edit · 2026</span>
         </div> */}
 
         <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-medium tracking-tight text-text leading-[1.08]">
-          <span>{lang === "bn" ? "শালীনতা," : "Modesty,"}</span>{" "}
+          <span>Modesty,</span>{" "}
           <em className="italic font-normal text-accent-ink dark:text-[#DFCA9B]">
-            {lang === "bn" ? "নতুন রূপে।" : "Redefined."}
+            Redefined.
           </em>
         </h1>
 
         <p className="mt-4 text-sm sm:text-base text-muted max-w-xl mx-auto leading-relaxed">
-          {lang === "bn"
-            ? "চলাফেরার জন্য কাটা, প্রশান্তির জন্য ড্রেপ করা। ঢাকায় তৈরি আধুনিক ও অভিজাত শালীন পোশাক শিল্প।"
-            : "Cut for movement, draped for calm. Sculptural abayas and three-piece duster ensembles crafted with intentional fluidity."}
+          Cut for movement, draped for calm. Sculptural abayas and three-piece duster ensembles crafted with intentional fluidity.
         </p>
       </section>
 
@@ -317,11 +315,11 @@ export default function HomePage() {
             </div>
 
             <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-medium text-text">
-              {lang === "bn" ? PRODUCTS[0].titleBn : PRODUCTS[0].title}
+              {PRODUCTS[0].title}
             </h2>
 
             <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              {lang === "bn" ? PRODUCTS[0].descriptionBn : PRODUCTS[0].description}
+              {PRODUCTS[0].description}
             </p>
 
             {/* Price & Fabric */}
@@ -337,7 +335,7 @@ export default function HomePage() {
             {/* Swatch Switcher */}
             <div className="pt-2">
               <span className="text-[11px] uppercase tracking-wider text-muted block mb-2">
-                {lang === "bn" ? "রং নির্বাচন:" : "Palette Shade:"}{" "}
+                Palette Shade:{" "}
                 <strong className="text-text font-medium">{swatches[activeSwatch].name}</strong>
               </span>
               <div className="flex items-center gap-3">
@@ -364,7 +362,7 @@ export default function HomePage() {
                 className="h-11 px-6 rounded-full bg-espresso text-bg dark:bg-[#DFCA9B] dark:text-[#0C0F0E] font-medium text-xs uppercase tracking-widest shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
-                <span>{lang === "bn" ? "ব্যাগে যোগ করুন" : "Add to Selection"}</span>
+                <span>Add to Selection</span>
               </button>
 
               <button
@@ -372,14 +370,14 @@ export default function HomePage() {
                 className="h-11 px-5 rounded-full border border-border hover:border-text text-text font-medium text-xs uppercase tracking-widest flex items-center gap-1.5 transition-all hover:bg-black/5 dark:hover:bg-white/5"
               >
                 <Eye className="w-4 h-4" />
-                <span>{lang === "bn" ? "প্রিভিউ" : "Quick View"}</span>
+                <span>Quick View</span>
               </button>
 
               <Link
                 href={`/product/${PRODUCTS[0].slug}`}
                 className="h-11 px-5 rounded-full text-text hover:text-accent-ink dark:hover:text-[#DFCA9B] text-xs uppercase tracking-widest font-medium flex items-center gap-1 transition-colors"
               >
-                <span>{lang === "bn" ? "বিস্তারিত" : "Details"}</span>
+                <span>Details</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -439,11 +437,11 @@ export default function HomePage() {
           {/* Word Reveal Editorial Copy */}
           <div className="lg:col-span-7 space-y-6">
             <p className="text-xs uppercase tracking-[0.2em] font-semibold text-accent-ink dark:text-[#DFCA9B]">
-              {lang === "bn" ? "তিনটি অনুভূতিতে" : "A feeling, in three notes"}
+              A feeling, in three notes
             </p>
 
             <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-text leading-tight">
-              {lang === "bn" ? "পোশাকের গভীরতা ও প্রশান্তি।" : "The Quiet Art of Draping."}
+              The Quiet Art of Draping.
             </h2>
 
             {/* Dynamic Word Reveal Paragraph */}
@@ -636,7 +634,7 @@ export default function HomePage() {
               href="/women"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border hover:border-text text-xs uppercase tracking-widest font-semibold transition-colors w-fit"
             >
-              <span>{lang === "bn" ? "সকল দেখুন" : "View All"}</span>
+              <span>View All</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -659,7 +657,7 @@ export default function HomePage() {
                 </div>
                 <div className="p-6">
                   <h3 className="font-serif text-2xl font-medium text-text group-hover:text-accent-ink dark:group-hover:text-[#DFCA9B] transition-colors flex items-center justify-between">
-                    <span>{lang === "bn" ? cat.nameBn : cat.name}</span>
+                    <span>{cat.name}</span>
                     <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                   </h3>
                   <p className="text-xs text-muted mt-2 leading-relaxed">{cat.description}</p>
@@ -747,9 +745,7 @@ export default function HomePage() {
                 Collected in <em className="italic font-normal text-accent-ink dark:text-[#DFCA9B]">soft light.</em>
               </h2>
               <p className="text-xs text-muted mt-1 hidden sm:block">
-                {lang === "bn"
-                  ? "জীবনের প্রতিটি বিশেষ মুহূর্তের জন্য নির্বাচিত শালীন পোশাক।"
-                  : "Silhouettes curated for life's meaningful occasions."}
+                Silhouettes curated for life's meaningful occasions.
               </p>
             </div>
 
@@ -800,7 +796,7 @@ export default function HomePage() {
                   {/* Bottom Title */}
                   <div className="absolute bottom-2.5 left-2.5 right-2.5">
                     <span className="text-white font-serif text-sm sm:text-base font-medium line-clamp-1 block drop-shadow-sm">
-                      {lang === "bn" ? moment.nameBn : moment.name}
+                      {moment.name}
                     </span>
                   </div>
                 </div>
@@ -843,7 +839,7 @@ export default function HomePage() {
               href="/style-finder"
               className="inline-flex items-center gap-2 h-12 px-8 rounded-full bg-[#DFCA9B] text-[#0C0F0E] font-semibold text-xs uppercase tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all"
             >
-              <span>{lang === "bn" ? "আপনার এডিট খুঁজুন" : "Find Your Edit"}</span>
+              <span>Find Your Edit</span>
               <Sparkles className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -895,7 +891,7 @@ export default function HomePage() {
                 href="/drops"
                 className="inline-flex items-center gap-2 h-11 px-7 rounded-full bg-espresso text-bg dark:bg-[#DFCA9B] dark:text-[#0C0F0E] font-medium text-xs uppercase tracking-widest shadow-md hover:scale-105 transition-all"
               >
-                <span>{lang === "bn" ? "আমাকে মনে করিয়ে দিন" : "Remind Me"}</span>
+                <span>Remind Me</span>
                 <Plus className="w-3.5 h-3.5" />
               </Link>
             </div>

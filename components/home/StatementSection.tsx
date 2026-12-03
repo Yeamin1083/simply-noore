@@ -4,10 +4,8 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useStore } from "@/lib/store";
 
 export function StatementSection() {
-  const { lang } = useStore();
 
   return (
     <section className="relative my-16 md:my-28 mx-4 md:mx-8 rounded-2xl md:rounded-stage overflow-hidden min-h-[500px] md:min-h-[640px] flex items-center justify-center text-center p-6 md:p-16">
@@ -28,15 +26,11 @@ export function StatementSection() {
         </span>
 
         <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight leading-tight">
-          {lang === "bn"
-            ? "আভিজাত্য যা নীরবে কথা বলে"
-            : "Presence without noise. Pure silhouette."}
+          Presence without noise. Pure silhouette.
         </h2>
 
         <p className="text-sm md:text-base opacity-90 max-w-lg mx-auto font-light leading-relaxed">
-          {lang === "bn"
-            ? "প্রতিটি পোশাকের কাটিং এবং ওজন তৈরি হয়েছে আধুনিক নারীদের আত্মবিশ্বাসের প্রতিফলন হিসেবে।"
-            : "Weighted drapes and pure fabrics engineered for fluid motion across every occasion."}
+          Weighted drapes and pure fabrics engineered for fluid motion across every occasion.
         </p>
 
         <div className="pt-4">
@@ -44,7 +38,7 @@ export function StatementSection() {
             href="/style-finder"
             className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-bg text-text hover:bg-surface transition-all transform hover:scale-105 active:scale-95 text-xs uppercase tracking-widest font-semibold shadow-xl"
           >
-            <span>{lang === "bn" ? "আপনার উপযুক্ত এডিট খুঁজুন" : "Find Your Nooré Edit"}</span>
+            <span>Find Your Nooré Edit</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

@@ -8,7 +8,7 @@ import { PRODUCTS } from "@/lib/data";
 import { useStore } from "@/lib/store";
 
 export default function WishlistPage() {
-  const { wishlist, lang, products } = useStore();
+  const { wishlist, products } = useStore();
   const allProducts = products && products.length > 0 ? products : PRODUCTS;
   const wishedProducts = allProducts.filter((p) => wishlist.includes(p.id));
 
@@ -19,7 +19,7 @@ export default function WishlistPage() {
           Saved Pieces
         </span>
         <h1 className="font-serif text-3xl md:text-5xl font-medium text-text">
-          {lang === "bn" ? "পছন্দের তালিকা" : "Your Wishlist"}
+          Your Wishlist
         </h1>
         <p className="text-xs md:text-sm text-muted">
           Local-first saved silhouettes. Accessible across your browser session without account creation.

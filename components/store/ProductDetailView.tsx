@@ -26,7 +26,7 @@ interface ProductDetailViewProps {
 }
 
 export function ProductDetailView({ product, fabric, bundlePiece }: ProductDetailViewProps) {
-  const { lang, addToCart, isInWishlist, toggleWishlist, products } = useStore();
+  const { addToCart, isInWishlist, toggleWishlist, products } = useStore();
   const liveProduct = products?.find((p) => p.slug === product.slug || p.id === product.id) || product;
 
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
@@ -176,7 +176,7 @@ export function ProductDetailView({ product, fabric, bundlePiece }: ProductDetai
               </div>
 
               <h1 className="font-serif text-3xl md:text-4xl font-medium tracking-tight">
-                {lang === "bn" ? product.titleBn : product.title}
+                {product.title}
               </h1>
 
               <div className="flex items-baseline gap-3 pt-1">
@@ -208,7 +208,7 @@ export function ProductDetailView({ product, fabric, bundlePiece }: ProductDetai
 
             {/* Description */}
             <p className="text-sm leading-relaxed opacity-85">
-              {lang === "bn" ? product.descriptionBn : product.description}
+              {product.description}
             </p>
 
             {/* Color Swatches (M4 Scene Wash Switcher) */}

@@ -8,11 +8,8 @@ import { useStore } from "@/lib/store";
 interface NewsItem {
   id: string;
   badgeEn: string;
-  badgeBn: string;
   textEn: string;
-  textBn: string;
   ctaEn: string;
-  ctaBn: string;
   href: string;
   couponCode?: string;
 }
@@ -21,68 +18,50 @@ const NEWS_ITEMS: NewsItem[] = [
   {
     id: "coupon",
     badgeEn: "10% Privilege Off",
-    badgeBn: "১০% বিশেষ ছাড়",
     textEn: "Order with privilege code NOORE10 at checkout to receive 10% off your order",
-    textBn: "অর্ডার করার সময় কুপন কোড NOORE10 ব্যবহার করে উপভোগ করুন ১০% বিশেষ ছাড়",
     ctaEn: "Apply Code",
-    ctaBn: "কোড প্রয়োগ",
     href: "/shop",
     couponCode: "NOORE10",
   },
   {
     id: "eid",
     badgeEn: "Occasion Cutoff",
-    badgeBn: "ঈদ ডেলিভারি",
     textEn: "Order by 12 March for guaranteed pre-Eid delivery across Bangladesh",
-    textBn: "সময়মতো ঈদ ডেলিভারি পেতে ১২ মার্চের মধ্যে আপনার অর্ডার কনফার্ম করুন",
     ctaEn: "Shop Eid Edits",
-    ctaBn: "ঈদ কালেকশন",
     href: "/shop",
   },
   {
     id: "shipping",
     badgeEn: "Complimentary Shipping",
-    badgeBn: "ফ্রি ডেলিভারি",
     textEn: "Complimentary luxury courier dispatch on all atelier orders over ৳10,000",
-    textBn: "৳১০,০০০-এর বেশি সব অর্ডারে সারা দেশে ফ্রি প্রিমিয়াম ডেলিভারি",
     ctaEn: "Explore",
-    ctaBn: "কালেকশন",
     href: "/shop",
   },
   {
     id: "express",
     badgeEn: "Dhaka 24H Express",
-    badgeBn: "২৪ ঘণ্টা এক্সপ্রেস",
     textEn: "Same-day VIP concierge delivery available within Dhaka Metropolitan",
-    textBn: "ঢাকা সিটিতে ২৪ ঘণ্টায় ভিআইপি কনসিয়ার্জ ও এক্সপ্রেস হোম ডেলিভারি",
     ctaEn: "Details",
-    ctaBn: "বিস্তারিত",
     href: "/delivery-returns",
   },
   {
     id: "cod",
     badgeEn: "Nationwide COD",
-    badgeBn: "ক্যাশ অন ডেলিভারি",
     textEn: "Cash on delivery available across all 64 districts with parcel inspection",
-    textBn: "সারা দেশের ৬৪ জেলায় ক্যাশ অন ডেলিভারি ও পার্সেল চেক করে নেয়ার সুবিধা",
     ctaEn: "Coverage",
-    ctaBn: "তথ্য",
     href: "/delivery-returns",
   },
   {
     id: "drops",
     badgeEn: "New Drop",
-    badgeBn: "নতুন ড্রপ",
     textEn: "Volume IV: Handcrafted Korean Nida & Pure Silk Abayas now released",
-    textBn: "ভলিউম ৪: নতুন কোরিয়ান নিদা ও পিওর সিল্ক আবায়া কালেকশন এখন উপলব্ধ",
     ctaEn: "View Drop",
-    ctaBn: "ড্রপ দেখুন",
     href: "/drops",
   },
 ];
 
 export function AnnouncementRibbon() {
-  const { lang, applyCoupon } = useStore();
+  const { applyCoupon } = useStore();
   const [dismissed, setDismissed] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -145,7 +124,7 @@ export function AnnouncementRibbon() {
             )}
             {/* label hidden on mobile so it never wraps */}
             <span className="hidden sm:inline">
-              {lang === "bn" ? currentItem.badgeBn : currentItem.badgeEn}
+              {currentItem.badgeEn}
             </span>
           </span>
 
@@ -180,7 +159,7 @@ export function AnnouncementRibbon() {
             className="flex items-center justify-start sm:justify-center gap-2 min-w-0 animate-fadeIn"
           >
             <span className="min-w-0 truncate text-white/95 font-medium tracking-wide text-[11px] sm:text-xs leading-none">
-              {lang === "bn" ? currentItem.textBn : currentItem.textEn}
+              {currentItem.textEn}
             </span>
 
             {currentItem.couponCode ? (
@@ -193,7 +172,7 @@ export function AnnouncementRibbon() {
                 {copiedCode === currentItem.couponCode ? (
                   <>
                     <Check className="w-3 h-3 text-black" />
-                    <span>{lang === "bn" ? "প্রয়োগ হয়েছে" : "Applied!"}</span>
+                    <span>Applied!</span>
                   </>
                 ) : (
                   <>
@@ -205,12 +184,12 @@ export function AnnouncementRibbon() {
             ) : (
               <Link
                 href={currentItem.href}
-                aria-label={lang === "bn" ? currentItem.ctaBn : currentItem.ctaEn}
+                aria-label={currentItem.ctaEn}
                 className="flex-shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[#DFCA9B] hover:text-white font-semibold text-[11px] uppercase tracking-wider transition-colors sm:underline sm:underline-offset-4"
               >
                 {/* text CTA only on sm+, arrow-only on mobile */}
                 <span className="hidden sm:inline">
-                  {lang === "bn" ? currentItem.ctaBn : currentItem.ctaEn}
+                  {currentItem.ctaEn}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
               </Link>

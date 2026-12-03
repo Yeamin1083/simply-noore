@@ -6,7 +6,7 @@ import { CATEGORIES, PRODUCTS } from "@/lib/data";
 import { useStore } from "@/lib/store";
 
 export default function ShopPage() {
-  const { lang, products } = useStore();
+  const { products } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("featured");
 
@@ -28,15 +28,13 @@ export default function ShopPage() {
       {/* Editorial Header */}
       <div className="space-y-2 border-b border-border/30 pb-6">
         <span className="text-xs uppercase tracking-widest text-accent-ink font-semibold font-mono">
-          {lang === "bn" ? "পোশাক সম্ভার" : "Collection"}
+          Collection
         </span>
         <h1 className="font-serif text-3xl md:text-5xl font-medium text-text">
-          {lang === "bn" ? "সকল পোশাক" : "The Complete Atelier Edit"}
+          The Complete Atelier Edit
         </h1>
         <p className="text-xs md:text-sm text-muted max-w-lg">
-          {lang === "bn"
-            ? "কোরিয়ান নিদা ও মদিনা সিল্কের সমন্বয়ে তৈরি প্রিমিয়াম আবায়া ও থ্রি-পিস সেট।"
-            : "Architectural modest garments cut from Korean Nida, Medina Silks, and tailored crepes."}
+          Architectural modest garments cut from Korean Nida, Medina Silks, and tailored crepes.
         </p>
       </div>
 
@@ -66,7 +64,7 @@ export default function ShopPage() {
                     : "border-border/60 text-muted hover:text-text"
                 }`}
               >
-                {lang === "bn" ? cat.nameBn : cat.name} ({count})
+                {cat.name} ({count})
               </button>
             );
           })}

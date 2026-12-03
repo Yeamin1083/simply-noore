@@ -36,7 +36,6 @@ const config: Config = {
       fontFamily: {
         serif: ["var(--font-cormorant)", "Cormorant Garamond", "Georgia", "serif"],
         sans: ["var(--font-inter)", "Inter", "-apple-system", "sans-serif"],
-        bengali: ["var(--font-hind)", "Hind Siliguri", "sans-serif"],
       },
       letterSpacing: {
         widest: "0.16em",

@@ -163,7 +163,6 @@ function AdminContent() {
 
   // Product Form Fields
   const [formTitle, setFormTitle] = useState("");
-  const [formTitleBn, setFormTitleBn] = useState("");
   const [formCategory, setFormCategory] = useState("abayas");
   const [formPrice, setFormPrice] = useState<number>(6850);
   const [formOriginalPrice, setFormOriginalPrice] = useState<number>(7500);
@@ -218,7 +217,6 @@ function AdminContent() {
   const openCreateProduct = () => {
     setEditingProductId(null);
     setFormTitle("");
-    setFormTitleBn("");
     setFormCategory("abayas");
     setFormPrice(6850);
     setFormOriginalPrice(7500);
@@ -254,7 +252,6 @@ function AdminContent() {
   const openEditProduct = (p: Product) => {
     setEditingProductId(p.id);
     setFormTitle(p.title);
-    setFormTitleBn(p.titleBn || "");
     setFormCategory(p.category);
     setFormPrice(p.price);
     setFormOriginalPrice(p.originalPrice || p.price);
@@ -386,14 +383,12 @@ function AdminContent() {
       // Update existing
       updateProduct(editingProductId, {
         title: formTitle,
-        titleBn: formTitleBn || formTitle,
         category: formCategory,
         categoryLabel: catLabel,
         price: Number(formPrice),
         originalPrice: Number(formOriginalPrice) || Number(formPrice),
         badge: (formBadge as any) || undefined,
         description: formDescription,
-        descriptionBn: formTitleBn ? formDescription : undefined,
         fabricName: formFabricName,
         tags: tagsArray,
         variants: variants,
@@ -405,14 +400,12 @@ function AdminContent() {
         id: `sn-${Date.now().toString().slice(-5)}`,
         slug: slug,
         title: formTitle,
-        titleBn: formTitleBn || formTitle,
         category: formCategory,
         categoryLabel: catLabel,
         price: Number(formPrice),
         originalPrice: Number(formOriginalPrice) || Number(formPrice),
         badge: (formBadge as any) || undefined,
         description: formDescription,
-        descriptionBn: formTitleBn ? formDescription : undefined,
         fabricId: `fab-${formCategory}`,
         fabricName: formFabricName,
         rating: 5.0,
@@ -1608,23 +1601,13 @@ function AdminContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-muted font-medium block mb-1">Product Title (English) *</label>
+                    <label className="text-muted font-medium block mb-1">Product Title *</label>
                     <input
                       type="text"
                       required
                       value={formTitle}
                       onChange={(e) => setFormTitle(e.target.value)}
                       placeholder="e.g. Rawdah Nida Kimono Abaya"
-                      className="w-full p-2.5 rounded-lg bg-bg border border-border text-text focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-muted font-medium block mb-1">Product Title (Bangla)</label>
-                    <input
-                      type="text"
-                      value={formTitleBn}
-                      onChange={(e) => setFormTitleBn(e.target.value)}
-                      placeholder="e.g. রওদা ড্র্যাপড আবায়া"
                       className="w-full p-2.5 rounded-lg bg-bg border border-border text-text focus:outline-none"
                     />
                   </div>

@@ -34,7 +34,6 @@ export default function CheckoutPage() {
     cart,
     cartTotal,
     clearCart,
-    lang,
     addOrder,
     siteSettings,
     appliedCoupon,
