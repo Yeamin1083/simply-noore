@@ -38,6 +38,8 @@ export default function WomenPage() {
               className="group relative rounded-2xl overflow-hidden aspect-[4/5] border border-border/50 bg-surface-2 flex flex-col justify-end p-6 shadow-sm"
             >
               <img
+                loading="lazy"
+                decoding="async"
                 src={cat.image}
                 alt={cat.name}
                 className="object-cover h-full w-full absolute inset-0 transition-transform duration-700 ease-luxury-out group-hover:scale-105"

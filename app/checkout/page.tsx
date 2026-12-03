@@ -614,7 +614,7 @@ export default function CheckoutPage() {
               {cart.map((item) => (
                 <div key={`${item.variantId}-${item.size}`} className="py-3 flex gap-3 text-xs">
                   <div className="h-16 w-12 rounded-lg bg-surface-2 border border-border/40 overflow-hidden flex-shrink-0">
-                    <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={item.image} alt={item.title} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1 space-y-0.5 min-w-0">
                     <h4 className="font-serif font-medium text-text text-sm truncate">{item.title}</h4>

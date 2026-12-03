@@ -947,7 +947,7 @@ function AdminContent() {
                 >
                   <div className="flex gap-3">
                     <div className="h-28 w-20 rounded-lg bg-surface-2 relative overflow-hidden flex-shrink-0 border border-border/40">
-                      <img src={primaryVariant.image} alt={p.title} className="object-cover h-full w-full" />
+                      <img loading="lazy" decoding="async" src={primaryVariant.image} alt={p.title} className="object-cover h-full w-full" />
                       {p.badge && (
                         <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] uppercase font-bold tracking-wider">
                           {p.badge}
@@ -1257,7 +1257,7 @@ function AdminContent() {
               <div key={art.id} className="p-5 rounded-xl border border-border/70 bg-surface-2/20 flex flex-col justify-between gap-4 text-xs">
                 <div className="space-y-3">
                   <div className="relative aspect-[16/9] rounded-lg overflow-hidden border border-border/40">
-                    <img src={art.image} alt={art.title} className="object-cover h-full w-full" />
+                    <img loading="lazy" decoding="async" src={art.image} alt={art.title} className="object-cover h-full w-full" />
                   </div>
                   <div>
                     <span className="text-[10px] font-mono uppercase tracking-wider text-muted">
@@ -1726,7 +1726,7 @@ function AdminContent() {
                     >
                       {/* Photo Thumbnail */}
                       <div className="h-20 w-16 rounded-lg bg-surface-2 border border-border overflow-hidden flex-shrink-0 relative">
-                        <img src={colorItem.image} alt={colorItem.colorName} className="h-full w-full object-cover" />
+                        <img loading="lazy" decoding="async" src={colorItem.image} alt={colorItem.colorName} className="h-full w-full object-cover" />
                       </div>
 
                       {/* Color Details Inputs */}
@@ -1832,7 +1832,7 @@ function AdminContent() {
                         onClick={() => handleUpdateColor(activeColorIdxForUpload, { image: preset.url })}
                         className="p-1 rounded-lg border border-border/70 hover:border-accent-ink text-left flex flex-col items-center gap-1 transition-all"
                       >
-                        <img src={preset.url} alt="" className="h-10 w-full rounded object-cover" />
+                        <img loading="lazy" decoding="async" src={preset.url} alt="" className="h-10 w-full rounded object-cover" />
                         <span className="text-[9px] text-muted truncate w-full text-center">{preset.name.split(" ")[0]}</span>
                       </button>
                     ))}

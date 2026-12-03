@@ -8,8 +8,9 @@ export function BrandReveal() {
   const pathname = usePathname();
   const isHome = pathname === "/";
 
-  // Check if previously seen in this session
-  const [isPlaying, setIsPlaying] = useState(false);
+  // Rendered into the homepage HTML so it is on screen from the first frame;
+  // the boot script in app/layout.tsx hides it for returning visitors.
+  const [isPlaying, setIsPlaying] = useState(isHome);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isFast, setIsFast] = useState(false);
   const [stars, setStars] = useState<Array<{ id: number; left: string; top: string; delay: string }>>([]);
@@ -69,7 +70,8 @@ export function BrandReveal() {
       return;
     }
 
-    // First time in session: run reveal
+    // First time in session: run reveal (also when arriving here from another page)
+    document.documentElement.classList.remove("no-intro");
     setIsPlaying(true);
     isPlayingRef.current = true;
     document.documentElement.classList.add("lock");
@@ -87,15 +89,16 @@ export function BrandReveal() {
     }
     setStars(starList);
 
-    // Auto swap-up after 2.6s
+    // The reveal started at first paint, so count from page load, not from when JS ran
+    const elapsed = typeof performance !== "undefined" ? performance.now() : 0;
     const autoTimer = setTimeout(() => {
       finishReveal(false);
-    }, 2600);
+    }, Math.max(600, 2600 - elapsed));
 
-    // Failsafe timer: guarantee site is unlocked after 3.4s
+    // Failsafe timer: guarantee site is unlocked
     const failsafeTimer = setTimeout(() => {
       finishReveal(true);
-    }, 3400);
+    }, Math.max(1200, 3400 - elapsed));
 
     // Event listeners to skip on any user gesture (click, scroll, key, touch)
     const handleGesture = () => finishReveal(true);

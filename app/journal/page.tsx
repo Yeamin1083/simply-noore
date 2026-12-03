@@ -33,6 +33,8 @@ export default function JournalPage() {
               className="block relative aspect-[16/10] rounded-xl overflow-hidden border border-border/40 bg-surface-2 shadow-sm"
             >
               <img
+                loading="lazy"
+                decoding="async"
                 src={article.image}
                 alt={article.title}
                 className="object-cover h-full w-full transition-transform duration-700 ease-luxury-out group-hover:scale-105"

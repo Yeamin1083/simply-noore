@@ -114,6 +114,8 @@ export default function LookBuilderPage() {
             {/* Base Abaya Image */}
             {abayaVar && (
               <img
+                loading="lazy"
+                decoding="async"
                 src={abayaVar.image}
                 alt={selectedAbaya.title}
                 className="object-cover h-full w-full"
@@ -125,6 +127,8 @@ export default function LookBuilderPage() {
               <div className="absolute inset-x-8 bottom-12 p-4 rounded-xl bg-surface/90 backdrop-blur-md border border-border/80 shadow-xl flex items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
                 <div className="h-16 w-14 rounded-lg overflow-hidden bg-surface-2 flex-shrink-0 border border-border">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={corsetVar.image}
                     alt={selectedCorset.title}
                     className="object-cover h-full w-full"
@@ -165,7 +169,7 @@ export default function LookBuilderPage() {
                   >
                     {v && (
                       <div className="h-12 w-10 rounded-md overflow-hidden bg-surface-2 flex-shrink-0">
-                        <img src={v.image} alt={a.title} className="object-cover h-full w-full" />
+                        <img loading="lazy" decoding="async" src={v.image} alt={a.title} className="object-cover h-full w-full" />
                       </div>
                     )}
                     <div className="space-y-0.5 min-w-0">
@@ -209,7 +213,7 @@ export default function LookBuilderPage() {
                     >
                       {v && (
                         <div className="h-12 w-10 rounded-md overflow-hidden bg-surface-2 flex-shrink-0">
-                          <img src={v.image} alt={c.title} className="object-cover h-full w-full" />
+                          <img loading="lazy" decoding="async" src={v.image} alt={c.title} className="object-cover h-full w-full" />
                         </div>
                       )}
                       <div className="space-y-0.5 min-w-0">

@@ -389,6 +389,8 @@ export default function HomePage() {
           <div className="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
             <div className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-border/40 group shadow-md">
               <img
+                loading="lazy"
+                decoding="async"
                 src={PRODUCTS[0].variants[activeSwatch]?.image || PRODUCTS[0].variants[0].image}
                 alt={PRODUCTS[0].title}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -400,6 +402,8 @@ export default function HomePage() {
 
             <div className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-border/40 group shadow-md">
               <img
+                loading="lazy"
+                decoding="async"
                 src={PRODUCTS[1].variants[0].image}
                 alt="Ensemble Layering"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -419,6 +423,8 @@ export default function HomePage() {
           <div className="lg:col-span-5 relative">
             <div className="relative aspect-[3/4] max-w-md mx-auto rounded-3xl overflow-hidden shadow-2xl border border-border/60 group">
               <img
+                loading="lazy"
+                decoding="async"
                 src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=900&auto=format&fit=crop"
                 alt="Editorial Silhouette"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -481,6 +487,8 @@ export default function HomePage() {
           <div className="lg:col-span-6 relative flex justify-center">
             <div className="relative w-full max-w-md aspect-[3/4] rounded-3xl overflow-hidden shadow-2xl border border-border/60">
               <img
+                loading="lazy"
+                decoding="async"
                 src={LOOK_PIECES[activeLookPiece].image}
                 alt="Model Ensemble"
                 className="w-full h-full object-cover transition-all duration-700"
@@ -559,6 +567,8 @@ export default function HomePage() {
                     <div className="flex items-center gap-3.5">
                       <div className="w-12 h-14 rounded-xl overflow-hidden bg-surface-2 flex-shrink-0 border border-border/40">
                         <img
+                          loading="lazy"
+                          decoding="async"
                           src={piece.image}
                           alt={piece.name}
                           className="w-full h-full object-cover"
@@ -640,6 +650,8 @@ export default function HomePage() {
               >
                 <div className="aspect-[4/5] overflow-hidden">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={cat.image}
                     alt={cat.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
@@ -701,6 +713,8 @@ export default function HomePage() {
               >
                 <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface-2">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={item.image}
                     alt={item.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -770,6 +784,8 @@ export default function HomePage() {
               >
                 <div className="aspect-[4/5] overflow-hidden relative rounded-2xl bg-surface-2 border border-border/50 shadow-sm group-hover:shadow-md">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={moment.image}
                     alt={moment.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -888,6 +904,8 @@ export default function HomePage() {
           <div className="lg:col-span-6 relative flex justify-center">
             <div className="relative aspect-[3/4] w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-border/60">
               <img
+                loading="lazy"
+                decoding="async"
                 src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=900&auto=format&fit=crop"
                 alt="Drop Hero Silhouette"
                 className="w-full h-full object-cover"
