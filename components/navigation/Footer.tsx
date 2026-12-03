@@ -3,11 +3,9 @@
 import React from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight, Heart } from "lucide-react";
-import { useStore } from "@/lib/store";
 import { assetPath } from "@/lib/utils";
 
 export function Footer() {
-  const { lang } = useStore();
 
   const handleReplayReveal = () => {
     try {
@@ -36,9 +34,7 @@ export function Footer() {
           </p>
 
           <p className="text-sm text-white/60 max-w-md mx-auto leading-relaxed mb-6 font-light">
-            {lang === "bn"
-              ? "আধুনিক মার্জিত রুচি ও শৈল্পিক কারুকার্যের মেলবন্ধন। ঢাকা ও দুবাই অ্যাটেলিয়ারে তৈরি বিশেষ ফ্যাশন সম্ভার।"
-              : "Sculptural silhouettes, intentional modesty, and artisanal tailoring crafted between Dhaka and Dubai."}
+            Sculptural silhouettes, intentional modesty, and artisanal tailoring crafted between Dhaka and Dubai.
           </p>
 
           <button
@@ -54,27 +50,27 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-16">
           <div>
             <h4 className="text-xs uppercase tracking-widest font-semibold text-[#DFCA9B] mb-4">
-              {lang === "bn" ? "পোশাক সম্ভার" : "Collection"}
+              Collection
             </h4>
             <ul className="space-y-2.5 text-sm text-white/70">
               <li>
                 <Link href="/category/abayas" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "আবায়া" : "Abayas"}
+                  Abayas
                 </Link>
               </li>
               <li>
                 <Link href="/category/three-piece-sets" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "থ্রি পিস সেট" : "Three Piece Sets"}
+                  Three Piece Sets
                 </Link>
               </li>
               <li>
                 <Link href="/category/corsets" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "করসেট ও বেল্ট" : "Corsets & Belts"}
+                  Corsets & Belts
                 </Link>
               </li>
               <li>
                 <Link href="/drops" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "গোল্ডেন আওয়ার ড্রপ" : "Golden Hour Drop"}
+                  Golden Hour Drop
                 </Link>
               </li>
             </ul>
@@ -82,27 +78,27 @@ export function Footer() {
 
           <div>
             <h4 className="text-xs uppercase tracking-widest font-semibold text-[#DFCA9B] mb-4">
-              {lang === "bn" ? "অনবদ্য সেবা" : "Curated"}
+              Curated
             </h4>
             <ul className="space-y-2.5 text-sm text-white/70">
               <li>
                 <Link href="/style-finder" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "স্টাইল ফাইন্ডার" : "The Style Edit ✦"}
+                  The Style Edit ✦
                 </Link>
               </li>
               <li>
                 <Link href="/look-builder" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "লুক বিল্ডার" : "Look Builder"}
+                  Look Builder
                 </Link>
               </li>
               <li>
                 <Link href="/fabrics" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "ফ্যাব্রিক লাইব্রেরি" : "Fabric Library"}
+                  Fabric Library
                 </Link>
               </li>
               <li>
                 <Link href="/journal" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "জার্নাল" : "Editorial Journal"}
+                  Editorial Journal
                 </Link>
               </li>
             </ul>
@@ -110,27 +106,27 @@ export function Footer() {
 
           <div>
             <h4 className="text-xs uppercase tracking-widest font-semibold text-[#DFCA9B] mb-4">
-              {lang === "bn" ? "গ্রাহক সহায়তা" : "Client Care"}
+              Client Care
             </h4>
             <ul className="space-y-2.5 text-sm text-white/70">
               <li>
                 <Link href="/track-order" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "অর্ডার ট্র্যাকিং" : "Track Order"}
+                  Track Order
                 </Link>
               </li>
               <li>
                 <Link href="/size-guide" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "সাইজ গাইড" : "Smart Size Assistant"}
+                  Smart Size Assistant
                 </Link>
               </li>
               <li>
                 <Link href="/delivery-returns" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "ডেলিভারি ও রিটার্ন" : "Delivery & Returns"}
+                  Delivery & Returns
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
-                  {lang === "bn" ? "যোগাযোগ" : "Atelier Concierge"}
+                  Atelier Concierge
                 </Link>
               </li>
             </ul>
@@ -138,7 +134,7 @@ export function Footer() {
 
           <div>
             <h4 className="text-xs uppercase tracking-widest font-semibold text-[#DFCA9B] mb-4">
-              {lang === "bn" ? "আটেলিয়ার" : "Atelier"}
+              Atelier
             </h4>
             <p className="text-sm text-white/70 mb-3 leading-relaxed">
               Dhaka Atelier, Gulshan-2, Dhaka 1212. Nationwide priority courier & cash on delivery.

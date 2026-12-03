@@ -9,7 +9,7 @@ import { PRODUCTS, CATEGORIES } from "@/lib/data";
 import { useStore } from "@/lib/store";
 
 export default function WomenPage() {
-  const { lang, products } = useStore();
+  const { products } = useStore();
   const allProducts = products && products.length > 0 ? products : PRODUCTS;
 
   return (
@@ -51,7 +51,7 @@ export default function WomenPage() {
                   {count} Designs Available
                 </span>
                 <h3 className="font-serif text-2xl font-medium">
-                  {lang === "bn" ? cat.nameBn : cat.name}
+                  {cat.name}
                 </h3>
                 <div className="pt-2 flex items-center gap-1.5 text-xs text-accent-ink group-hover:underline">
                   <span className="text-white font-medium">Explore Category</span>

@@ -22,7 +22,6 @@ export default function CartPage() {
     removeFromCart,
     updateCartQty,
     cartTotal,
-    lang,
     coupons,
     siteSettings,
   } = useStore();

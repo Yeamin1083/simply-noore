@@ -27,15 +27,12 @@ export interface Product {
   id: string;
   slug: string;
   title: string;
-  titleBn: string;
   category: "abayas" | "three-piece-sets" | "corsets" | "inner-slips" | "outerwear" | string;
   categoryLabel: string;
-  categoryLabelBn?: string;
   price: number;
   originalPrice?: number;
   badge?: "NEW" | "SALE" | "BEST SELLER" | "PRE-ORDER" | string;
   description: string;
-  descriptionBn?: string;
   fabricId: string;
   fabricName: string;
   isMadeToOrder?: boolean;
@@ -53,7 +50,6 @@ export interface Category {
   id: string;
   slug: string;
   name: string;
-  nameBn: string;
   description: string;
   image: string;
   itemCount: number;
@@ -63,7 +59,6 @@ export interface Moment {
   id: string;
   slug: string;
   name: string;
-  nameBn: string;
   description: string;
   image: string;
   washColor: string;
@@ -72,7 +67,6 @@ export interface Moment {
 export interface Drop {
   id: string;
   title: string;
-  titleBn: string;
   status: "live" | "scheduled" | "ended";
   launchDate: string;
   heroImage: string;
@@ -159,7 +153,6 @@ export interface JournalArticle {
   id: string;
   slug: string;
   title: string;
-  titleBn?: string;
   date: string;
   author: string;
   image: string;

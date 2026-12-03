@@ -1,17 +1,11 @@
 "use client";
 
 import React from "react";
-import { useStore } from "@/lib/store";
 
 export function EditorialWordReveal() {
-  const { lang } = useStore();
-
-  const textEn =
+  const text =
     "We believe modesty is not a compromise. It is an architectural dialogue between restraint and presence. Every seam is considered, every drape weighted to fall with effortless grace.";
-  const textBn =
-    "আমরা বিশ্বাস করি শালীনতা কোনো সমঝোতা নয়। এটি পরিমিতিবোধ ও আভিজাত্যের এক অনুপম সমন্বয়। প্রতিটি সুতো আর ভাঁজ তৈরি হয়েছে নিপুণ ভারসাম্যের সাথে।";
 
-  const text = lang === "bn" ? textBn : textEn;
   const words = text.split(" ");
 
   return (

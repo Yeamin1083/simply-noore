@@ -16,7 +16,7 @@ const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?q=80&w=900&auto=format&fit=crop";
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
-  const { lang, isInWishlist, toggleWishlist, addToCart, setQuickViewProduct } =
+  const { isInWishlist, toggleWishlist, addToCart, setQuickViewProduct } =
     useStore();
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -133,7 +133,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <div className="space-y-1">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[11px] uppercase tracking-wider text-muted font-medium font-mono">
-              {lang === "bn" ? product.categoryLabelBn || product.categoryLabel : product.categoryLabel}
+              {product.categoryLabel}
             </span>
 
             {/* In-Stock Indicator */}
@@ -147,7 +147,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
           <Link href={`/product/${product.slug}`} className="block group-hover:text-accent-ink transition-colors">
             <h3 className="font-serif text-base font-medium text-text line-clamp-1 leading-snug">
-              {lang === "bn" ? product.titleBn || product.title : product.title}
+              {product.title}
             </h3>
           </Link>
 

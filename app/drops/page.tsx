@@ -49,7 +49,7 @@ function CountdownTimer({ targetDate }: { targetDate: string }) {
 }
 
 export default function DropsPage() {
-  const { lang, products } = useStore();
+  const { products } = useStore();
   const allProducts = products && products.length > 0 ? products : PRODUCTS;
   const drop = DROPS[0];
   const dropProducts = drop ? allProducts.filter((p) => drop.productIds?.includes(p.id)) : allProducts.slice(0, 4);
@@ -65,7 +65,7 @@ export default function DropsPage() {
           </div>
 
           <h1 className="font-serif text-4xl md:text-6xl font-medium text-text leading-tight">
-            {lang === "bn" ? drop.titleBn : drop.title}
+            {drop.title}
           </h1>
 
           <p className="text-sm text-muted leading-relaxed max-w-lg">

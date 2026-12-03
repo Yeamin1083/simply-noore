@@ -9,7 +9,7 @@ import { useStore } from "@/lib/store";
 import { formatBDT } from "@/lib/utils";
 
 export default function StyleFinderPage() {
-  const { lang, addToCart, products } = useStore();
+  const { addToCart, products } = useStore();
   const allProducts = products && products.length > 0 ? products : PRODUCTS;
 
   const [step, setStep] = useState(0);

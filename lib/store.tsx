@@ -110,8 +110,6 @@ export const INITIAL_ORDERS: OrderItem[] = [
 interface StoreContextType {
   theme: "light" | "dark";
   toggleTheme: () => void;
-  lang: "en" | "bn";
-  toggleLang: () => void;
   cart: CartItem[];
   addToCart: (item: CartItem) => void;
   removeFromCart: (variantId: string, size: string) => void;
@@ -167,8 +165,8 @@ interface StoreContextType {
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [lang, setLang] = useState<"en" | "bn">("en");
+  // Dark is the default look; a visitor who picks light keeps it
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -191,8 +189,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setTheme(savedTheme);
         document.documentElement.setAttribute("data-theme", savedTheme);
       }
-      const savedLang = localStorage.getItem("sn_lang") as "en" | "bn";
-      if (savedLang) setLang(savedLang);
 
       const savedCart = localStorage.getItem("sn_cart");
       if (savedCart) setCart(JSON.parse(savedCart));
@@ -264,14 +260,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-theme", next);
     try {
       localStorage.setItem("sn_theme", next);
-    } catch {}
-  };
-
-  const toggleLang = () => {
-    const next = lang === "en" ? "bn" : "en";
-    setLang(next);
-    try {
-      localStorage.setItem("sn_lang", next);
     } catch {}
   };
 
@@ -568,8 +556,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       value={{
         theme,
         toggleTheme,
-        lang,
-        toggleLang,
         cart,
         addToCart,
         removeFromCart,

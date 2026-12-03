@@ -9,7 +9,7 @@ import { useStore } from "@/lib/store";
 import { formatBDT } from "@/lib/utils";
 
 export function HeroScene() {
-  const { lang, addToCart, products } = useStore();
+  const { addToCart, products } = useStore();
   const heroProduct = products?.[0] || PRODUCTS[0];
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [activeHotspot, setActiveHotspot] = useState<string | null>(null);
@@ -70,11 +70,11 @@ export function HeroScene() {
           </div>
 
           <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.05]">
-            {lang === "bn" ? heroProduct.titleBn : heroProduct.title}
+            {heroProduct.title}
           </h1>
 
           <p className="text-sm md:text-base opacity-80 max-w-md mx-auto lg:mx-0 leading-relaxed">
-            {lang === "bn" ? heroProduct.descriptionBn : heroProduct.description}
+            {heroProduct.description}
           </p>
 
           <div className="flex items-center justify-center lg:justify-start gap-4 pt-2">
@@ -92,7 +92,7 @@ export function HeroScene() {
               onClick={handleAdd}
               className="h-12 px-7 rounded-full bg-espresso text-on-espresso dark:bg-accent dark:text-bg font-medium text-xs uppercase tracking-widest shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-2"
             >
-              <span>{lang === "bn" ? "অর্ডারে যোগ করুন" : "Add to Cart"}</span>
+              <span>Add to Cart</span>
               <Plus className="h-4 w-4" />
             </button>
 
@@ -100,7 +100,7 @@ export function HeroScene() {
               href={`/product/${heroProduct.slug}`}
               className="h-12 px-6 rounded-full border border-current/30 hover:border-current font-medium text-xs uppercase tracking-widest flex items-center gap-2 transition-all hover:scale-[1.02]"
             >
-              <span>{lang === "bn" ? "বিস্তারিত দেখুন" : "Discover Piece"}</span>
+              <span>Discover Piece</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

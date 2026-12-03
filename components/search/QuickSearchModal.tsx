@@ -15,7 +15,7 @@ interface QuickSearchModalProps {
 export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const { lang, setQuickViewProduct, products } = useStore();
+  const { setQuickViewProduct, products } = useStore();
   const allProducts = products && products.length > 0 ? products : PRODUCTS;
 
   useEffect(() => {
@@ -45,7 +45,6 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
         const q = query.toLowerCase();
         return (
           p.title.toLowerCase().includes(q) ||
-          (p.titleBn && p.titleBn.toLowerCase().includes(q)) ||
           p.category.toLowerCase().includes(q) ||
           (p.fabricName && p.fabricName.toLowerCase().includes(q)) ||
           (p.tags && p.tags.some((t) => t.toLowerCase().includes(q))) ||
@@ -78,8 +77,8 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={lang === "bn" ? "পোশাক, ফেব্রিক বা ক্যাটাগরি খুঁজুন..." : "Search pieces, fabrics, or edits..."}
-            aria-label={lang === "bn" ? "সার্চ" : "Search products"}
+            placeholder="Search pieces, fabrics, or edits..."
+            aria-label="Search products"
             className="flex-1 min-w-0 bg-transparent border-0 outline-none focus-visible:outline-none text-text placeholder:text-muted text-base"
           />
           {query && (
@@ -93,7 +92,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
           )}
           <button
             onClick={onClose}
-            aria-label={lang === "bn" ? "বন্ধ করুন" : "Close search"}
+            aria-label="Close search"
             className="text-xs uppercase tracking-widest px-2.5 py-1 rounded-full border border-border text-muted hover:text-text hover:border-text/30 transition-colors"
           >
             ESC
@@ -104,7 +103,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
         <div className="px-5 py-3 border-b border-border bg-surface-2/40 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-muted tracking-wider uppercase text-[10px] flex items-center gap-1 mr-1">
             <Sparkles className="w-3 h-3 text-accent-ink" aria-hidden="true" />
-            {lang === "bn" ? "জনপ্রিয়:" : "Trending:"}
+            Trending:
           </span>
           {popularKeywords.map((kw) => (
             <button
@@ -127,22 +126,18 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
           {filteredProducts.length === 0 ? (
             <div className="py-12 px-6 text-center">
               <p className="text-sm text-text">
-                {lang === "bn"
-                  ? `"${query}" এর জন্য কোনো পোশাক পাওয়া যায়নি`
-                  : `No pieces found matching "${query}"`}
+                {`No pieces found matching "${query}"`}
               </p>
               <p className="text-xs mt-1.5 text-muted">
-                {lang === "bn"
-                  ? "অন্য কোনো শব্দ দিয়ে চেষ্টা করুন যেমন Abaya, Nida বা Silk"
-                  : "Check the spelling, or try a fabric or category such as Abaya, Nida or Silk."}
+                Check the spelling, or try a fabric or category such as Abaya, Nida or Silk.
               </p>
             </div>
           ) : (
             <>
               <div className="px-2 pb-1 text-[11px] uppercase tracking-widest text-muted">
                 {query
-                  ? (lang === "bn" ? "ফলাফল" : "Results")
-                  : (lang === "bn" ? "জনপ্রিয় পোশাক" : "Featured Pieces")}
+                  ? ("Results")
+                  : ("Featured Pieces")}
               </div>
               {filteredProducts.map((p) => (
                 <div
@@ -165,7 +160,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                     </div>
                     <div className="min-w-0">
                       <p className="font-serif text-base font-medium text-text group-hover:text-accent-ink truncate">
-                        {lang === "bn" ? p.titleBn : p.title}
+                        {p.title}
                       </p>
                       <p className="text-xs text-muted truncate">
                         {p.fabricName} · {p.categoryLabel}
@@ -184,7 +179,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                       }}
                       className="px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full border border-border text-text hover:bg-text hover:text-bg hover:border-text transition-colors whitespace-nowrap"
                     >
-                      {lang === "bn" ? "প্রিভিউ" : "Quick View"}
+                      Quick View
                     </button>
                   </div>
                 </div>
@@ -200,7 +195,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             onClick={onClose}
             className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-accent-ink hover:underline underline-offset-4 font-medium"
           >
-            <span>{lang === "bn" ? "সকল সম্ভার দেখুন" : "View Entire Collection"}</span>
+            <span>View Entire Collection</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

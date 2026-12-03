@@ -5,7 +5,6 @@
 :root {
   --display: "Cormorant Garamond", "Cormorant", Georgia, serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --bn: "Hind Siliguri", "Inter", system-ui, sans-serif;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --ease-io: cubic-bezier(.65, 0, .35, 1);
 
@@ -150,10 +149,6 @@ html.lock {
   overflow: hidden;
 }
 
-html.bn body {
-  font-family: var(--bn);
-  line-height: 1.75;
-}
 
 button {
   font: inherit;
@@ -311,9 +306,6 @@ a {
   color: var(--s-accent);
 }
 
-html.bn .label {
-  letter-spacing: .04em;
-}
 
 .h2 {
   font: 500 clamp(2.5rem, 6vw, 5.2rem)/1 var(--display);
@@ -368,9 +360,6 @@ html.bn .label {
   transition: transform .2s var(--ease-out);
 }
 
-html.bn .pill {
-  letter-spacing: .02em;
-}
 
 .pill:active {
   transform: scale(.98);
@@ -643,11 +632,6 @@ html.no-intro #intro {
   animation: fadeup .5s var(--ease-out) 1.2s forwards;
 }
 
-html.bn .tag {
-  letter-spacing: .06em;
-  font-family: var(--bn);
-  font-size: .95rem;
-}
 
 .intro-controls {
   position: absolute;

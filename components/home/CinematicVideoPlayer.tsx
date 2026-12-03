@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useStore } from "@/lib/store";
 import { assetPath } from "@/lib/utils";
 
 const VIDEOS = [
@@ -20,7 +19,6 @@ const VIDEOS = [
 ];
 
 export function CinematicVideoPlayer() {
-  const { lang } = useStore();
   const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
   const videoRef1 = useRef<HTMLVideoElement>(null);
@@ -131,7 +129,7 @@ export function CinematicVideoPlayer() {
             className="group/btn relative inline-flex items-center gap-2.5 px-6 sm:px-8 py-3 rounded-full bg-black/35 hover:bg-black/80 active:bg-black/90 backdrop-blur-md text-white/60 hover:text-white border border-white/20 hover:border-[#DFCA9B] opacity-40 group-hover:opacity-90 hover:!opacity-100 text-xs sm:text-sm uppercase tracking-[0.22em] font-medium transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg hover:shadow-2xl"
             aria-label="Shop Full Collection"
           >
-            <span>{lang === "bn" ? "কালেকশন দেখুন" : "Shop Collection"}</span>
+            <span>Shop Collection</span>
             <ArrowRight className="w-3.5 h-3.5 text-white/60 group-hover/btn:text-[#DFCA9B] transition-all duration-300 group-hover/btn:translate-x-1" />
           </Link>
         </div>

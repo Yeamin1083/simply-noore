@@ -13,7 +13,7 @@ interface CategoryViewProps {
 }
 
 export function CategoryView({ category, products }: CategoryViewProps) {
-  const { lang, products: liveProducts } = useStore();
+  const { products: liveProducts } = useStore();
 
   const activeProducts =
     liveProducts && liveProducts.length > 0
@@ -39,7 +39,7 @@ export function CategoryView({ category, products }: CategoryViewProps) {
           Dhaka Atelier Collection
         </span>
         <h1 className="font-serif text-3xl md:text-5xl font-medium text-text">
-          {lang === "bn" ? category.nameBn : category.name}
+          {category.name}
         </h1>
         <p className="text-sm text-muted max-w-xl leading-relaxed">
           {category.description}
