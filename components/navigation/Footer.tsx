@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight, Heart } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { assetPath } from "@/lib/utils";
 
 export function Footer() {
   const { lang } = useStore();
@@ -11,7 +12,7 @@ export function Footer() {
   const handleReplayReveal = () => {
     try {
       sessionStorage.removeItem("sn-intro-seen");
-      window.location.href = "/";
+      window.location.href = assetPath("/");
     } catch (e) {
       window.location.reload();
     }

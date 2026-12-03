@@ -156,6 +156,8 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                   >
                     <div className="w-12 h-14 rounded-lg overflow-hidden bg-surface-2 flex-shrink-0 border border-border">
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={p.variants[0]?.image || ""}
                         alt={p.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

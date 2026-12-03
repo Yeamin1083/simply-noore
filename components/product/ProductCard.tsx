@@ -71,6 +71,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
           {/* Primary image */}
           <img
+            loading="lazy"
+            decoding="async"
             src={activeVariant.image || FALLBACK_IMAGE}
             alt={product.title}
             className={`h-full w-full object-cover transition-transform duration-700 ease-luxury-out group-hover:scale-105 ${
@@ -81,6 +83,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           {/* Secondary image on hover if available */}
           {activeVariant.secondaryImage && (
             <img
+              loading="lazy"
+              decoding="async"
               src={activeVariant.secondaryImage}
               alt={`${product.title} alternate`}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${

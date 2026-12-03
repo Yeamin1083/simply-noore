@@ -30,7 +30,7 @@ export function JournalView({ article }: { article: JournalArticle }) {
       </div>
 
       <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden shadow-xl border border-border">
-        <img src={current.image} alt={current.title} className="object-cover h-full w-full" />
+        <img loading="lazy" decoding="async" src={current.image} alt={current.title} className="object-cover h-full w-full" />
       </div>
 
       {/* Editorial Lead Excerpt */}

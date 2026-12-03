@@ -13,8 +13,16 @@ export const metadata: Metadata = {
     "Luxury editorial modest fashion atelier. Sculptural abayas, three-piece duster ensembles, and architectural corsetry designed in Dhaka.",
 };
 
-// Runs before the first paint so a saved dark theme never flashes white on reload
-const themeBootScript = `(function(){try{var t=localStorage.getItem("sn_theme");if(t!=="dark"&&t!=="light"){t="light"}var d=document.documentElement;d.setAttribute("data-theme",t)}catch(e){}})();`;
+// Runs before the first paint:
+// - applies the saved theme, so dark mode never flashes white on reload
+// - decides whether the brand reveal (already in the homepage HTML) should show,
+//   so returning visitors and other pages never see it flash
+const BASE_PATH = (() => {
+  const raw = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === "production" ? "/simply-noore" : "");
+  return raw === "/" ? "" : raw.replace(/\/$/, "");
+})();
+
+const bootScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("sn_theme");d.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}try{var b=${JSON.stringify(BASE_PATH)},p=location.pathname;if(b&&p.indexOf(b)===0)p=p.slice(b.length);var home=p===""||p==="/"||p==="/index.html";var seen=false;try{seen=sessionStorage.getItem("sn-intro-seen")==="true"}catch(e){}if(home&&!seen){d.classList.add("lock")}else{d.classList.add("no-intro")}}catch(e){d.classList.add("no-intro")}})();`;
 
 export default function RootLayout({
   children,
@@ -24,9 +32,11 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Loaded here rather than via @import in CSS so fonts download in parallel with the stylesheet */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Hind+Siliguri:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" />
       </head>
       <body>
         <StoreProvider>

@@ -97,6 +97,8 @@ export function QuickViewModal() {
                 }`}
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={currentVariant.image}
                   alt=""
                   className="object-cover h-full w-full"
@@ -118,6 +120,8 @@ export function QuickViewModal() {
           <div className="mainph">
             <div className="relative h-full w-full overflow-hidden rounded-xl bg-surface-2" id="qvMain">
               <img
+                loading="lazy"
+                decoding="async"
                 src={currentVariant.image}
                 alt={quickViewProduct.title}
                 className="object-cover h-full w-full"

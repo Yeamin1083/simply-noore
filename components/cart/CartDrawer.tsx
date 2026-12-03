@@ -81,6 +81,8 @@ export function CartDrawer() {
                 <div className="th overflow-hidden rounded-lg bg-surface-2 border border-border/40">
                   {item.image ? (
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={item.image}
                       alt={item.title}
                       className="w-full h-full object-cover"

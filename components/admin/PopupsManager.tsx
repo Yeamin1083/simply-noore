@@ -236,7 +236,7 @@ export function PopupsManager() {
                 <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
                   {editing.imageUrl ? (
                     <div className="relative w-24 h-24 shrink-0 rounded-lg overflow-hidden border border-border bg-surface-2">
-                      <img src={editing.imageUrl} alt="" className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={editing.imageUrl} alt="" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => update({ imageUrl: "" })}
@@ -486,7 +486,7 @@ export function PopupsManager() {
                 <div className="flex items-start gap-3 flex-1 min-w-0">
                   <div className="w-14 h-14 shrink-0 rounded-lg overflow-hidden border border-border bg-[#F1D6BD] grid place-items-end">
                     {p.imageUrl ? (
-                      <img src={p.imageUrl} alt="" className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={p.imageUrl} alt="" className="w-full h-full object-cover" />
                     ) : (
                       <Megaphone className="h-5 w-5 m-auto text-[#2A1E17]" aria-hidden="true" />
                     )}
