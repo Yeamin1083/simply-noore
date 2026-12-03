@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { formatBDT } from "@/lib/utils";
-import { OrderItem } from "@/lib/types";
+import { placeOrder, newIdempotencyKey, OrdersError, isValidBdPhone, type PaymentMethod } from "@/lib/orders";
 
 const BD_DISTRICTS = [
   "Dhaka", "Chattogram", "Sylhet", "Rajshahi", "Khulna", "Barishal", "Rangpur", "Mymensingh",
@@ -34,7 +34,6 @@ export default function CheckoutPage() {
     cart,
     cartTotal,
     clearCart,
-    addOrder,
     siteSettings,
     appliedCoupon,
     applyCoupon,
@@ -65,6 +64,10 @@ export default function CheckoutPage() {
   const [cardName, setCardName] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  // One key per checkout attempt: a double tap or a retry after a dropped
+  // connection returns the same order instead of creating a second one
+  const idempotencyKey = useRef<string>(newIdempotencyKey());
 
   // Delivery charge calculation
   const freeThreshold = siteSettings?.freeShippingThreshold || 10000;
@@ -102,82 +105,84 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !phone || !address) {
-      alert("Please fill in your recipient name, mobile number, and delivery address.");
+    if (isSubmitting) return;
+    setSubmitError("");
+
+    const fail = (msg: string) => {
+      setSubmitError(msg);
       return;
+    };
+    if (!fullName.trim() || !phone.trim() || !address.trim()) {
+      return fail("Please fill in the recipient's name, mobile number and delivery address.");
     }
-
-    // Phone validation
-    const cleanPhone = phone.replace(/\D/g, "");
-    if (!cleanPhone.startsWith("01") || cleanPhone.length !== 11) {
-      alert("Please enter a valid 11-digit Bangladesh phone number (01XXXXXXXXX).");
-      return;
+    if (!isValidBdPhone(phone)) {
+      return fail("Enter a valid 11-digit Bangladesh mobile number (01XXXXXXXXX).");
     }
-
-    // Payment validation
-    if (paymentMethod === "bkash" || paymentMethod === "nagad") {
-      if (!senderNumber || !trxId) {
-        alert(
-          `Please provide both your ${
-            paymentMethod === "bkash" ? "bKash" : "Nagad"
-          } number and Transaction ID (TrxID) to confirm payment.`
-        );
-        return;
-      }
+    if ((paymentMethod === "bkash" || paymentMethod === "nagad") && (!senderNumber.trim() || !trxId.trim())) {
+      return fail(
+        `Enter the ${paymentMethod === "bkash" ? "bKash" : "Nagad"} number you paid from and the transaction ID (TrxID).`
+      );
     }
-
-    if (paymentMethod === "card") {
-      if (!cardNumber || !cardExpiry || !cardCvc) {
-        alert("Please complete the card details (Card Number, Expiry, CVV).");
-        return;
-      }
+    if (paymentMethod === "card" && (!cardNumber || !cardExpiry || !cardCvc)) {
+      return fail("Please complete the card details (number, expiry and CVV).");
     }
 
     setIsSubmitting(true);
+    try {
+      const placed = await placeOrder({
+        idempotencyKey: idempotencyKey.current,
+        customerName: fullName.trim(),
+        phone,
+        district,
+        address: address.trim(),
+        note: orderNotes.trim() || undefined,
+        paymentMethod: paymentMethod as PaymentMethod,
+        paymentReference: paymentMethod === "bkash" || paymentMethod === "nagad" ? trxId.trim() : undefined,
+        payerPhone: paymentMethod === "bkash" || paymentMethod === "nagad" ? senderNumber.trim() : undefined,
+        couponCode: appliedCoupon?.code,
+        discount: discountAmount,
+        deliveryCharge,
+        items: cart.map((i) => ({
+          productId: i.productId,
+          variantId: i.variantId,
+          title: i.title,
+          colorName: i.colorName,
+          size: i.size,
+          unitPrice: i.price,
+          quantity: i.quantity,
+        })),
+      });
 
-    const orderId = `SN-${Date.now().toString().slice(-6)}`;
-    const newOrder: OrderItem = {
-      id: orderId,
-      customer: fullName,
-      phone: phone,
-      district: district,
-      address: address + (orderNotes ? ` (Note: ${orderNotes})` : ""),
-      items:
-        cart
-          .map((i) => `${i.title} (${i.colorName || "Standard"}, ${i.size}) x${i.quantity}`)
-          .join(", ") +
-        (appliedCoupon
-          ? ` · [Privilege Code: ${appliedCoupon.code} (-${appliedCoupon.discountPercent}%)]`
-          : ""),
-      total: total,
-      payment:
-        paymentMethod === "cod"
-          ? "COD"
-          : paymentMethod === "bkash"
-          ? "bKash"
-          : paymentMethod === "nagad"
-          ? "Nagad"
-          : ("Card" as any),
-      trxId: trxId ? trxId.toUpperCase() : paymentMethod === "card" ? `CARD-${Date.now().toString().slice(-6)}` : undefined,
-      senderPhone: senderNumber || (paymentMethod === "card" ? phone : undefined),
-      status: paymentMethod === "cod" ? "Processing" : "Ready to Dispatch",
-      date: "Just now",
-    };
-
-    addOrder(newOrder);
-    if (typeof window !== "undefined") {
+      // What the confirmation page shows (no payment details kept in the browser)
       try {
-        localStorage.setItem("sn_latest_order", JSON.stringify(newOrder));
+        sessionStorage.setItem(
+          "sn_latest_order",
+          JSON.stringify({
+            id: placed.orderId,
+            total: placed.total,
+            status: placed.status,
+            paymentStatus: placed.paymentStatus,
+            paymentMethod,
+            customerName: fullName.trim(),
+            phone: phone.replace(/\D/g, "").slice(-11),
+            district,
+            items: cart.map((i) => `${i.title} (${i.colorName || "Standard"}, ${i.size}) ×${i.quantity}`),
+          })
+        );
       } catch {}
-    }
 
-    setTimeout(() => {
       clearCart();
       removeCoupon();
+      idempotencyKey.current = newIdempotencyKey();
       router.push("/order-success");
-    }, 1200);
+    } catch (err) {
+      setSubmitError(
+        err instanceof OrdersError ? err.message : "Something went wrong placing your order. Please try again."
+      );
+      setIsSubmitting(false);
+    }
   };
 
   if (cart.length === 0) {
@@ -584,14 +589,25 @@ export default function CheckoutPage() {
             )}
           </div>
 
+          {submitError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-700"
+            >
+              <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <span>{submitError}</span>
+            </div>
+          )}
+
           {/* Submit Order Button */}
           <button
             type="submit"
             disabled={isSubmitting}
+            aria-busy={isSubmitting}
             className="w-full h-14 rounded-full bg-accent-ink text-bg font-semibold text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-lg flex items-center justify-center gap-2"
           >
             {isSubmitting ? (
-              <span>Securing Your Atelier Order...</span>
+              <span>Placing your order…</span>
             ) : (
               <>
                 <Lock className="h-4 w-4" />

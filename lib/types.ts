@@ -111,30 +111,6 @@ export interface CartItem {
   customLength?: number;
 }
 
-export type OrderStatus =
-  | "Pending"
-  | "Processing"
-  | "Ready to Dispatch"
-  | "Shipped"
-  | "Delivered"
-  | "Cancelled";
-
-export interface OrderItem {
-  id: string;
-  customer: string;
-  phone: string;
-  district: string;
-  address?: string;
-  items: string;
-  total: number;
-  payment: "COD" | "bKash" | "Nagad";
-  trxId?: string;
-  senderPhone?: string;
-  status: OrderStatus;
-  date: string;
-  courier?: string;
-}
-
 export interface SiteSettings {
   announcementText: string;
   announcementSubtext: string;

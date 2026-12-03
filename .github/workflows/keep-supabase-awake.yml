@@ -1,0 +1,45 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after a week without database activity.
+# This makes one tiny call a day so the shop's database never goes to sleep.
+# The URL and publishable key are public values read from .env.production.
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # every day at 03:17 UTC (09:17 in Dhaka)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .env.production
+          sparse-checkout-cone-mode: false
+
+      - name: Ping the database
+        run: |
+          set -euo pipefail
+          URL=$(grep '^NEXT_PUBLIC_SUPABASE_URL=' .env.production | cut -d= -f2-)
+          KEY=$(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' .env.production | cut -d= -f2-)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "Supabase isn't configured in .env.production; nothing to do."
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            code=$(curl -s -o response.txt -w '%{http_code}' -X POST "$URL/rest/v1/rpc/ping" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' || true)
+            if [ "$code" = "200" ]; then
+              echo "Database is awake: $(cat response.txt)"
+              exit 0
+            fi
+            echo "Attempt $attempt returned HTTP $code: $(cat response.txt 2>/dev/null || true)"
+            sleep 20
+          done
+          echo "::error::Supabase didn't answer. If the project was paused, open the Supabase dashboard and click Resume."
+          exit 1
