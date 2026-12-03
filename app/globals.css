@@ -2412,16 +2412,16 @@ body.entered .hero-photo {
 
 .sn-pop-card {
   position: relative;
-  width: min(720px, 100%);
+  width: min(440px, 100%);
   display: grid;
-  grid-template-columns: 42% 1fr;
+  grid-template-columns: 1fr;
   overflow: hidden;
   border-radius: 22px;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   box-shadow: 0 40px 90px -30px rgba(18, 26, 21, .55);
-  animation: sn-pop-in .8s var(--ease-out) both;
+  animation: sn-pop-rise-in .75s var(--ease-out) both;
 }
 
 .sn-pop-card.is-leaving {
@@ -2430,7 +2430,7 @@ body.entered .hero-photo {
 
 .sn-pop-media {
   position: relative;
-  min-height: 280px;
+  min-height: 220px;
   overflow: hidden;
   background: linear-gradient(160deg, #F6DEC8 0%, #EBCDB2 100%);
   clip-path: inset(0 0 100% 0);
@@ -2455,8 +2455,8 @@ body.entered .hero-photo {
 }
 
 .sn-pop-emblem img {
-  width: 78%;
-  max-width: 260px;
+  width: 50%;
+  max-width: 210px;
   height: auto;
   margin-bottom: -2px;
   transform: translateY(14px);
@@ -2470,7 +2470,7 @@ body.entered .hero-photo {
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  padding: 40px 36px 36px;
+  padding: 26px 28px 30px;
 }
 
 .sn-pop-rule {
@@ -2515,6 +2515,11 @@ body.entered .hero-photo {
   align-items: center;
   gap: 10px;
   margin-top: 8px;
+}
+
+.sn-pop-actions > * {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 
 .sn-pop-cta {
@@ -2608,35 +2613,18 @@ body.entered .hero-photo {
   width: 100%;
 }
 
-/* In a narrow preview column, stack the card the way phones see it */
-.sn-pop-preview {
-  container-type: inline-size;
+.sn-pop-preview .sn-pop-card {
+  margin-inline: auto;
 }
 
-@container (max-width: 560px) {
-  .sn-pop-preview .sn-pop-card {
-    grid-template-columns: 1fr;
-  }
-  .sn-pop-preview .sn-pop-media {
-    min-height: 170px;
-  }
-  .sn-pop-preview .sn-pop-emblem img {
-    width: 46%;
-    max-width: 170px;
-  }
-  .sn-pop-preview .sn-pop-body {
-    padding: 22px 22px 26px;
-  }
-}
-
-/* Phones: a bottom sheet with the image on top */
+/* Phones: the same card as a bottom sheet */
 @media (max-width: 640px) {
   .sn-pop-layer {
     place-items: end stretch;
     padding: 0;
   }
   .sn-pop-card {
-    grid-template-columns: 1fr;
+    width: 100%;
     border-radius: 22px 22px 0 0;
     border-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -2656,9 +2644,6 @@ body.entered .hero-photo {
     padding: 22px 20px 26px;
     gap: 10px;
   }
-  .sn-pop-actions > * {
-    flex: 1 1 auto;
-  }
   .sn-pop-preview .sn-pop-card {
     border-radius: 22px;
   }
@@ -2666,11 +2651,13 @@ body.entered .hero-photo {
 
 @keyframes sn-pop-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sn-pop-fade-out { to { opacity: 0; } }
-@keyframes sn-pop-in {
-  from { opacity: 0; transform: translateY(28px) scale(.96); filter: blur(8px); }
-  to { opacity: 1; transform: none; filter: none; }
+@keyframes sn-pop-out { to { opacity: 0; transform: translateY(24px) scale(.98); } }
+/* Desktop: the card rises into place, echoing the phone sheet */
+@keyframes sn-pop-rise-in {
+  from { opacity: 0; transform: translateY(64px) scale(.97); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
 }
-@keyframes sn-pop-out { to { opacity: 0; transform: translateY(12px) scale(.98); } }
 @keyframes sn-pop-sheet-in {
   from { opacity: .4; transform: translateY(100%); }
   to { opacity: 1; transform: none; }
