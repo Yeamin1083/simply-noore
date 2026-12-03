@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, Suspense, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   Package,
@@ -37,6 +37,7 @@ import {
   Info,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { PopupsManager } from "@/components/admin/PopupsManager";
 import { Product, ProductVariant, OrderItem, OrderStatus, JournalArticle, Coupon } from "@/lib/types";
 import { formatBDT } from "@/lib/utils";
 
@@ -87,17 +88,24 @@ export interface FormColorVariant {
   stockCount: number;
 }
 
+const ADMIN_TABS = ["overview", "products", "orders", "journal", "coupons", "popups", "scene", "settings"] as const;
+type AdminTab = (typeof ADMIN_TABS)[number];
+
+const ADMIN_TAB_META: Record<AdminTab, { title: string; description: string }> = {
+  overview: { title: "Dashboard", description: "Sales, open orders and stock at a glance." },
+  products: { title: "Products", description: "Add pieces, set prices and colours, and keep stock up to date." },
+  orders: { title: "Orders", description: "Confirm payments, update delivery status and log phone orders." },
+  journal: { title: "Blog & stories", description: "Write and edit the journal articles shown on the website." },
+  coupons: { title: "Coupons", description: "Discount codes customers can enter in their bag." },
+  popups: { title: "Pop-ups", description: "Announcements that appear on the website for a few seconds. Visitors can skip them." },
+  scene: { title: "Colours & theme", description: "Preview the site palettes and check text contrast." },
+  settings: { title: "Store settings", description: "Announcement banner, delivery charges, payment numbers and contact details." },
+};
+
 function AdminContent() {
   const searchParams = useSearchParams();
-  const tabParam = searchParams.get("tab") as
-    | "overview"
-    | "orders"
-    | "products"
-    | "journal"
-    | "coupons"
-    | "scene"
-    | "settings"
-    | null;
+  const router = useRouter();
+  const tabParam = searchParams.get("tab") as AdminTab | null;
 
   const {
     products,
@@ -123,15 +131,12 @@ function AdminContent() {
     deleteCoupon,
   } = useStore();
 
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "orders" | "products" | "journal" | "coupons" | "scene" | "settings"
-  >("overview");
+  const [activeTab, setActiveTab] = useState<AdminTab>("overview");
 
   // Sync tab with URL query parameter
   useEffect(() => {
-    if (tabParam && ["overview", "orders", "products", "journal", "coupons", "scene", "settings"].includes(tabParam)) {
-      setActiveTab(tabParam);
-    }
+    // No (or unknown) tab in the URL means the dashboard
+    setActiveTab(tabParam && ADMIN_TABS.includes(tabParam) ? tabParam : "overview");
   }, [tabParam]);
 
   // Orders State & Filters
@@ -666,108 +671,13 @@ function AdminContent() {
   const lowStockCount = products.filter((p) => (p.variants?.[0]?.stockCount ?? 0) <= 5).length;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-300">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] uppercase tracking-widest text-accent-ink font-semibold font-mono">
-              Simply Nooré Admin Panel
-            </span>
-          </div>
-          <h1 className="font-serif text-3xl md:text-4xl font-medium text-text mt-1">
-            Store &amp; Inventory Management
-          </h1>
-          <p className="text-xs text-muted mt-1">
-            Manage dresses, multiple colors, guest orders, bKash &amp; Nagad payments, and shipping rates.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      {/* Page header: names the current section (navigation lives in the sidebar) */}
+      <header className="border-b border-border pb-5">
+        <h1 className="font-serif text-3xl md:text-4xl font-medium text-text">{ADMIN_TAB_META[activeTab].title}</h1>
+        <p className="text-sm text-muted mt-1 max-w-2xl">{ADMIN_TAB_META[activeTab].description}</p>
+      </header>
 
-        {/* Tab Switcher */}
-        <div className="flex items-center bg-surface p-1 rounded-xl border border-border text-xs overflow-x-auto max-w-full">
-          <button
-            onClick={() => setActiveTab("overview")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === "overview"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            Dashboard
-          </button>
-          <button
-            onClick={() => setActiveTab("products")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 ${
-              activeTab === "products"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            <span>Products</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-accent/30 text-accent-ink text-[10px] font-semibold">
-              {products.length}
-            </span>
-          </button>
-          <button
-            onClick={() => setActiveTab("orders")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all flex items-center gap-1.5 ${
-              activeTab === "orders"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            <span>Orders</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-semibold">
-              {activeOrdersCount}
-            </span>
-          </button>
-          <button
-            onClick={() => setActiveTab("journal")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === "journal"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            Blog &amp; Stories ({articles.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("coupons")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === "coupons"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            Coupons ({coupons.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("scene")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === "scene"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            Colors &amp; Theme
-          </button>
-          <button
-            onClick={() => setActiveTab("settings")}
-            className={`px-3.5 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === "settings"
-                ? "bg-accent/20 text-accent-ink font-semibold shadow-sm"
-                : "text-muted hover:text-text"
-            }`}
-          >
-            Store Settings
-          </button>
-        </div>
-      </div>
-
-      {/* ============================================================== */}
-      {/* 1. OVERVIEW TAB */}
-      {/* ============================================================== */}
       {activeTab === "overview" && (
         <div className="space-y-8 animate-in fade-in duration-200">
           {/* Live Metrics Grid */}
@@ -830,7 +740,7 @@ function AdminContent() {
                 </span>
               </div>
               <button
-                onClick={() => setActiveTab("orders")}
+                onClick={() => router.push("/admin?tab=orders")}
                 className="px-3.5 py-1.5 rounded-lg bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors flex-shrink-0"
               >
                 Review Orders Now
@@ -846,7 +756,7 @@ function AdminContent() {
                 <p className="text-xs text-muted">Live customer orders from website checkout</p>
               </div>
               <button
-                onClick={() => setActiveTab("orders")}
+                onClick={() => router.push("/admin?tab=orders")}
                 className="text-xs text-accent-ink hover:underline font-medium flex items-center gap-1"
               >
                 <span>View All ({orders.length})</span>
@@ -944,35 +854,28 @@ function AdminContent() {
       {/* ============================================================== */}
       {activeTab === "products" && (
         <div className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-2xl font-medium text-text">Product Catalogue &amp; Stock</h2>
-              <p className="text-xs text-muted">
-                Add dresses, configure multiple available colors, upload photos, set pricing, and manage stock.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className="adm-section-head adm-section-head--end">
+            <div className="adm-actions">
               <button
                 onClick={openCreateProduct}
-                className="px-4 py-2 rounded-full bg-accent-ink text-white hover:opacity-90 text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5"
+                className="adm-btn adm-btn-primary"
               >
                 <Plus className="h-4 w-4" />
-                <span>+ Add New Product</span>
+                <span>Add product</span>
               </button>
 
               <button
                 onClick={handleExportCatalogue}
-                className="px-3 py-2 rounded-full border border-border bg-surface hover:bg-surface-2 text-xs text-muted hover:text-text font-medium flex items-center gap-1.5"
+                className="adm-btn adm-btn-secondary"
                 title="Download catalogue JSON backup"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Export JSON</span>
+                <span>Export</span>
               </button>
 
-              <label className="px-3 py-2 rounded-full border border-border bg-surface hover:bg-surface-2 text-xs text-muted hover:text-text font-medium flex items-center gap-1.5 cursor-pointer">
+              <label className="adm-btn adm-btn-secondary cursor-pointer">
                 <Upload className="h-3.5 w-3.5" />
-                <span>Import JSON</span>
+                <span>Import</span>
                 <input type="file" accept=".json" onChange={handleImportCatalogue} className="hidden" />
               </label>
 
@@ -982,9 +885,9 @@ function AdminContent() {
                     resetProducts();
                   }
                 }}
-                className="px-3 py-2 rounded-full border border-red-500/30 text-red-600 hover:bg-red-500/10 text-xs font-medium"
+                className="adm-btn adm-btn-danger"
               >
-                Reset Defaults
+                Reset to defaults
               </button>
             </div>
           </div>
@@ -1002,10 +905,10 @@ function AdminContent() {
               />
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto text-xs">
+            <div className="adm-chips items-center text-xs min-w-0">
               <button
                 onClick={() => setProductCategoryFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium ${
                   productCategoryFilter === "all" ? "bg-accent/20 text-accent-ink font-semibold" : "text-muted hover:text-text"
                 }`}
               >
@@ -1015,7 +918,7 @@ function AdminContent() {
                 <button
                   key={cat.id}
                   onClick={() => setProductCategoryFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                  className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium ${
                     productCategoryFilter === cat.id ? "bg-accent/20 text-accent-ink font-semibold" : "text-muted hover:text-text"
                   }`}
                 >
@@ -1162,21 +1065,14 @@ function AdminContent() {
       {/* ============================================================== */}
       {activeTab === "orders" && (
         <div className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-2xl font-medium text-text">Customer Orders &amp; Delivery</h2>
-              <p className="text-xs text-muted">
-                Review website orders, verify bKash &amp; Nagad payments, generate Steadfast tracking codes, and print slips.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
+          <div className="adm-section-head adm-section-head--end">
+            <div className="adm-actions">
               <button
                 onClick={() => setShowManualOrderModal(true)}
-                className="px-4 py-2 rounded-full bg-accent-ink text-white hover:opacity-90 text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5"
+                className="adm-btn adm-btn-primary"
               >
                 <Plus className="h-4 w-4" />
-                <span>+ Phone / Custom Order</span>
+                <span>New phone order</span>
               </button>
             </div>
           </div>
@@ -1194,7 +1090,7 @@ function AdminContent() {
               />
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto text-xs">
+            <div className="adm-chips items-center text-xs">
               {["all", "pending", "processing", "ready-to-dispatch", "shipped", "delivered"].map((f) => (
                 <button
                   key={f}
@@ -1256,7 +1152,7 @@ function AdminContent() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="adm-actions">
                     {/* Status Changer Select */}
                     <select
                       value={o.status}
@@ -1334,21 +1230,14 @@ function AdminContent() {
       {/* ============================================================== */}
       {activeTab === "journal" && (
         <div className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-2xl font-medium text-text">Journal &amp; Blog Management</h2>
-              <p className="text-xs text-muted">
-                Publish articles, modest styling guides, fabric guides, and seasonal collection stories.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
+          <div className="adm-section-head adm-section-head--end">
+            <div className="adm-actions">
               <button
                 onClick={openCreateArticle}
-                className="px-4 py-2 rounded-full bg-accent-ink text-white hover:opacity-90 text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5"
+                className="adm-btn adm-btn-primary"
               >
                 <Plus className="h-4 w-4" />
-                <span>+ Write New Story</span>
+                <span>New story</span>
               </button>
               <button
                 onClick={() => {
@@ -1356,7 +1245,7 @@ function AdminContent() {
                     resetArticles();
                   }
                 }}
-                className="px-3 py-2 rounded-full border border-border text-xs text-muted hover:text-text font-medium"
+                className="adm-btn adm-btn-secondary"
               >
                 Reset Articles
               </button>
@@ -1419,20 +1308,13 @@ function AdminContent() {
       {/* ============================================================== */}
       {activeTab === "coupons" && (
         <div className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-2xl font-medium text-text">Discount &amp; Privilege Coupons</h2>
-              <p className="text-xs text-muted">
-                Create coupon codes that customers can enter on their shopping bag page for instant discounts.
-              </p>
-            </div>
-
+          <div className="adm-section-head adm-section-head--end">
             <button
               onClick={() => setShowCouponModal(true)}
-              className="px-4 py-2 rounded-full bg-accent-ink text-white hover:opacity-90 text-xs uppercase tracking-wider font-semibold shadow-md flex items-center gap-1.5"
+              className="adm-btn adm-btn-primary"
             >
               <Plus className="h-4 w-4" />
-              <span>+ Add Coupon</span>
+              <span>Add coupon</span>
             </button>
           </div>
 
@@ -1469,6 +1351,8 @@ function AdminContent() {
       {/* ============================================================== */}
       {/* 6. COLORS & THEME STUDIO TAB */}
       {/* ============================================================== */}
+      {activeTab === "popups" && <PopupsManager />}
+
       {activeTab === "scene" && (
         <div className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
           <div className="space-y-1">
@@ -1517,21 +1401,14 @@ function AdminContent() {
       {/* ============================================================== */}
       {activeTab === "settings" && (
         <form onSubmit={handleSaveSettings} className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/30 pb-4">
-            <div>
-              <h2 className="font-serif text-2xl font-medium text-text">Store Settings, Shipping &amp; bKash Rules</h2>
-              <p className="text-xs text-muted">
-                Control delivery charges, top banner announcement, and bKash/Nagad merchant accounts.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
+          <div className="adm-section-head adm-section-head--end border-b border-border pb-4">
+            <div className="adm-actions">
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-accent-ink text-white font-semibold text-xs uppercase tracking-wider hover:opacity-90 shadow-md flex items-center gap-1.5"
+                className="adm-btn adm-btn-primary"
               >
                 <Check className="h-4 w-4" />
-                <span>Save All Settings</span>
+                <span>Save settings</span>
               </button>
               <button
                 type="button"
@@ -1540,9 +1417,9 @@ function AdminContent() {
                     resetSiteSettings();
                   }
                 }}
-                className="px-3 py-2 rounded-full border border-border text-xs text-muted hover:text-text font-medium"
+                className="adm-btn adm-btn-secondary"
               >
-                Reset Defaults
+                Reset to defaults
               </button>
             </div>
           </div>
@@ -1833,10 +1710,10 @@ function AdminContent() {
                   <button
                     type="button"
                     onClick={handleAddColorVariant}
-                    className="px-3 py-1.5 rounded-full bg-accent-ink text-white font-medium text-xs hover:opacity-90 flex items-center gap-1 shadow-sm"
+                    className="adm-btn adm-btn-primary"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>+ Add Color</span>
+                    <span>Add colour</span>
                   </button>
                 </div>
 
@@ -2016,7 +1893,7 @@ function AdminContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-full bg-accent-ink text-white font-semibold text-xs uppercase tracking-wider hover:opacity-90 shadow-md"
+                  className="adm-btn adm-btn-primary"
                 >
                   {editingProductId ? "Save Product & Colors" : "Save and Publish Product"}
                 </button>
@@ -2149,7 +2026,7 @@ function AdminContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-accent-ink text-white font-medium"
+                  className="adm-btn adm-btn-primary"
                 >
                   Create Order
                 </button>
@@ -2258,7 +2135,7 @@ function AdminContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-accent-ink text-white font-medium"
+                  className="adm-btn adm-btn-primary"
                 >
                   Publish Article
                 </button>
@@ -2325,7 +2202,7 @@ function AdminContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-1.5 rounded-full bg-accent-ink text-white font-medium"
+                  className="adm-btn adm-btn-primary"
                 >
                   Save Code
                 </button>

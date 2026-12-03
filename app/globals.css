@@ -139,6 +139,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Page background behind everything (also shows during overscroll), per theme */
+html {
+  background: #EEF0E4;
+}
+
+:root[data-theme="dark"] {
+  background: #0C0F0E;
+}
+
 html.lock {
   overflow: hidden;
 }
@@ -2145,4 +2154,700 @@ body.entered .hero-photo {
 
 .animate-fadeIn {
   animation: fadeInScale 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ADMIN UI
+   One consistent form system for the admin panel. Scoped to .admin-ui so the
+   storefront is untouched; element selectors here intentionally outrank the
+   one-off utility classes on individual fields so every control lines up. */
+.admin-ui {
+  --adm-field-h: 40px;
+  --adm-radius: 10px;
+  --adm-label: var(--muted);
+  font-size: 14px;
+}
+
+.admin-ui label:not(.adm-btn):not(.adm-switch),
+.admin-ui .adm-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--adm-label);
+  margin-bottom: 6px;
+}
+
+/* Labels that wrap a checkbox or a file button keep their own layout */
+.admin-ui label:has(> input[type="checkbox"]),
+.admin-ui label:has(> input[type="radio"]),
+.admin-ui label:has(> input[type="file"]) {
+  margin-bottom: 0;
+}
+
+.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+.admin-ui select,
+.admin-ui textarea {
+  width: 100%;
+  min-height: var(--adm-field-h);
+  padding: 9px 12px;
+  border-radius: var(--adm-radius);
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 14px/1.4 var(--body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  text-transform: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+
+.admin-ui textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.admin-ui select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2356625A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+:root[data-theme="dark"] .admin-ui select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A1ACA4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.admin-ui input::placeholder,
+.admin-ui textarea::placeholder {
+  color: color-mix(in srgb, var(--muted) 80%, transparent);
+}
+
+.admin-ui input:not([type="checkbox"]):not([type="radio"]):hover,
+.admin-ui select:hover,
+.admin-ui textarea:hover {
+  border-color: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+.admin-ui input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-ui select:focus,
+.admin-ui textarea:focus {
+  outline: none;
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-ink) 22%, transparent);
+}
+
+:root[data-theme="dark"] .admin-ui input:not([type="checkbox"]):not([type="radio"]):focus,
+:root[data-theme="dark"] .admin-ui select:focus,
+:root[data-theme="dark"] .admin-ui textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.admin-ui input[disabled],
+.admin-ui select[disabled],
+.admin-ui textarea[disabled] {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.admin-ui input[type="checkbox"],
+.admin-ui input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-ink);
+}
+
+.admin-ui input[type="color"] {
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Fields sitting side by side in a grid: keep every input on the same baseline
+   even when one label wraps onto two lines */
+.admin-ui .grid > div:has(> label + input),
+.admin-ui .grid > div:has(> label + select),
+.admin-ui .grid > div:has(> label + textarea),
+.admin-ui .grid > div:has(> label + div > input) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Buttons: sentence-case, consistent height and focus ring */
+.admin-ui button,
+.admin-ui a.adm-btn {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.admin-ui button:focus-visible,
+.admin-ui a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 600 13px/1 var(--body);
+  white-space: nowrap;
+  transition: background-color .15s, color .15s, border-color .15s, opacity .15s;
+}
+
+.adm-btn-primary {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.adm-btn-primary:hover {
+  opacity: .9;
+}
+
+.adm-btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.adm-btn-secondary:hover {
+  background: var(--surface-2);
+}
+
+.adm-btn-danger {
+  background: transparent;
+  color: #B42318;
+  border: 1px solid rgba(180, 35, 24, .3);
+}
+
+:root[data-theme="dark"] .adm-btn-danger {
+  color: #F97066;
+  border-color: rgba(249, 112, 102, .35);
+}
+
+.adm-btn-danger:hover {
+  background: rgba(180, 35, 24, .08);
+}
+
+/* Section header: title on the left, actions on the right; stacks on phones */
+.adm-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+/* Sections whose title is the page header: actions sit on the right */
+.adm-section-head--end {
+  justify-content: flex-end;
+}
+
+.adm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 639px) {
+  .admin-ui .p-6 {
+    padding: 16px;
+  }
+  .adm-actions {
+    width: 100%;
+  }
+  .adm-actions > .adm-btn-primary {
+    flex: 1 1 100%;
+  }
+  .adm-actions > .adm-btn:not(.adm-btn-primary) {
+    flex: 1 1 auto;
+  }
+}
+
+/* Inputs with a leading icon (search fields) */
+.admin-ui .relative > svg ~ input:not([type="checkbox"]):not([type="radio"]) {
+  padding-left: 36px !important;
+}
+
+.admin-ui .relative > svg {
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* STOREFRONT POP-UPS
+   Entrance: the card rises into focus, the image wipes in, the copy follows in a short
+   stagger, and a gold line counts down the time left. Bottom sheet on phones. */
+.sn-pop-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--overlay) 80%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: sn-pop-fade .45s var(--ease-out) both;
+}
+
+.sn-pop-layer.is-leaving {
+  animation: sn-pop-fade-out .32s var(--ease-io) both;
+}
+
+.sn-pop-card {
+  position: relative;
+  width: min(720px, 100%);
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 40px 90px -30px rgba(18, 26, 21, .55);
+  animation: sn-pop-in .8s var(--ease-out) both;
+}
+
+.sn-pop-card.is-leaving {
+  animation: sn-pop-out .32s var(--ease-io) both;
+}
+
+.sn-pop-media {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #F6DEC8 0%, #EBCDB2 100%);
+  clip-path: inset(0 0 100% 0);
+  animation: sn-pop-wipe .9s var(--ease-io) .15s forwards;
+}
+
+.sn-pop-media > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  animation: sn-pop-drift linear forwards;
+}
+
+.sn-pop-emblem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+}
+
+.sn-pop-emblem img {
+  width: 78%;
+  max-width: 260px;
+  height: auto;
+  margin-bottom: -2px;
+  transform: translateY(14px);
+  opacity: 0;
+  animation: sn-pop-rise .9s var(--ease-out) .45s forwards;
+}
+
+.sn-pop-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 36px 36px;
+}
+
+.sn-pop-rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: draw .6s var(--ease-out) .45s forwards;
+}
+
+.sn-pop-title {
+  margin: 0;
+  font: 500 clamp(1.7rem, 3vw, 2.2rem)/1.1 var(--display);
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.sn-pop-message {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 38ch;
+}
+
+.sn-pop-title,
+.sn-pop-message,
+.sn-pop-actions {
+  opacity: 0;
+  animation: fadeup .6s var(--ease-out) forwards;
+}
+
+.sn-pop-title { animation-delay: .35s; }
+.sn-pop-message { animation-delay: .47s; }
+.sn-pop-actions { animation-delay: .6s; }
+
+.sn-pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sn-pop-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 600 14px/1 var(--body);
+  text-decoration: none;
+  transition: opacity .15s, transform .15s;
+}
+
+.sn-pop-cta:hover {
+  opacity: .9;
+}
+
+.sn-pop-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: 500 14px/1 var(--body);
+  transition: background-color .15s, border-color .15s;
+}
+
+.sn-pop-skip:hover {
+  background: var(--surface-2);
+}
+
+.sn-pop-count {
+  min-width: 3.2em;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.sn-pop-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border: 1px solid var(--border);
+  transition: background-color .15s;
+}
+
+.sn-pop-close:hover {
+  background: var(--surface-2);
+}
+
+.sn-pop-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.sn-pop-progress > div {
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+/* Admin preview: same card, not fixed to the screen */
+.sn-pop-preview {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--overlay) 55%, transparent);
+}
+
+.sn-pop-preview .sn-pop-card {
+  width: 100%;
+}
+
+/* In a narrow preview column, stack the card the way phones see it */
+.sn-pop-preview {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .sn-pop-preview .sn-pop-card {
+    grid-template-columns: 1fr;
+  }
+  .sn-pop-preview .sn-pop-media {
+    min-height: 170px;
+  }
+  .sn-pop-preview .sn-pop-emblem img {
+    width: 46%;
+    max-width: 170px;
+  }
+  .sn-pop-preview .sn-pop-body {
+    padding: 22px 22px 26px;
+  }
+}
+
+/* Phones: a bottom sheet with the image on top */
+@media (max-width: 640px) {
+  .sn-pop-layer {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .sn-pop-card {
+    grid-template-columns: 1fr;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation-name: sn-pop-sheet-in;
+  }
+  .sn-pop-card.is-leaving {
+    animation-name: sn-pop-sheet-out;
+  }
+  .sn-pop-media {
+    min-height: 170px;
+  }
+  .sn-pop-emblem img {
+    width: 46%;
+    max-width: 170px;
+  }
+  .sn-pop-body {
+    padding: 22px 20px 26px;
+    gap: 10px;
+  }
+  .sn-pop-actions > * {
+    flex: 1 1 auto;
+  }
+  .sn-pop-preview .sn-pop-card {
+    border-radius: 22px;
+  }
+}
+
+@keyframes sn-pop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sn-pop-fade-out { to { opacity: 0; } }
+@keyframes sn-pop-in {
+  from { opacity: 0; transform: translateY(28px) scale(.96); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sn-pop-out { to { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes sn-pop-sheet-in {
+  from { opacity: .4; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sn-pop-sheet-out { to { transform: translateY(100%); } }
+@keyframes sn-pop-wipe { to { clip-path: inset(0 0 0 0); } }
+@keyframes sn-pop-drift { to { transform: scale(1); } }
+@keyframes sn-pop-rise { to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-pop-layer,
+  .sn-pop-card,
+  .sn-pop-media,
+  .sn-pop-media > img,
+  .sn-pop-emblem img,
+  .sn-pop-rule,
+  .sn-pop-title,
+  .sn-pop-message,
+  .sn-pop-actions {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    filter: none;
+  }
+}
+
+/* Admin: help and error text, segmented choice, switch, icon buttons */
+.adm-help {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.adm-error {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #B42318;
+}
+
+:root[data-theme="dark"] .adm-error {
+  color: #F97066;
+}
+
+.admin-ui [aria-invalid="true"] {
+  border-color: #B42318 !important;
+}
+
+.adm-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.adm-segmented > button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 500 13px/1 var(--body);
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+
+.adm-segmented > button:hover {
+  border-color: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+.adm-segmented > button[aria-checked="true"] {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.adm-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--text);
+  user-select: none;
+}
+
+.adm-switch > input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.adm-switch-track {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  transition: background-color .2s;
+}
+
+.adm-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transition: transform .2s var(--ease-out);
+}
+
+.adm-switch > input:checked + .adm-switch-track {
+  background: var(--accent-ink);
+}
+
+:root[data-theme="dark"] .adm-switch > input:checked + .adm-switch-track {
+  background: var(--accent);
+}
+
+.adm-switch > input:checked + .adm-switch-track::after {
+  transform: translateX(16px);
+}
+
+.adm-switch > input:focus-visible + .adm-switch-track {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.adm-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+  transition: background-color .15s;
+}
+
+.adm-icon-btn:hover {
+  background: var(--surface-2);
+}
+
+.adm-icon-btn-danger {
+  color: #B42318;
+}
+
+:root[data-theme="dark"] .adm-icon-btn-danger {
+  color: #F97066;
+}
+
+.admin-ui fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Admin on phones: wide tables scroll sideways instead of squashing,
+   and filter chips stay on one line */
+.admin-ui .overflow-x-auto > table {
+  min-width: 640px;
+}
+
+.admin-ui .adm-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.admin-ui .adm-chips > button {
+  flex: none;
+  white-space: nowrap;
 }
