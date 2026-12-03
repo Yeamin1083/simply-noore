@@ -187,7 +187,7 @@ export default function CheckoutPage() {
         <p className="text-xs text-muted">Add products to your bag to proceed with checkout.</p>
         <Link
           href="/shop"
-          className="inline-block px-6 py-2.5 rounded-full bg-accent-ink text-white text-xs uppercase tracking-widest font-semibold hover:opacity-90 transition-opacity"
+          className="inline-block px-6 py-2.5 rounded-full bg-accent-ink text-bg text-xs uppercase tracking-widest font-semibold hover:opacity-90 transition-opacity"
         >
           Explore Collection
         </Link>
@@ -588,7 +588,7 @@ export default function CheckoutPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full h-14 rounded-full bg-accent-ink text-white font-semibold text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-lg flex items-center justify-center gap-2"
+            className="w-full h-14 rounded-full bg-accent-ink text-bg font-semibold text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-lg flex items-center justify-center gap-2"
           >
             {isSubmitting ? (
               <span>Securing Your Atelier Order...</span>

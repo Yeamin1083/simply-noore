@@ -206,15 +206,15 @@ export function QuickViewModal() {
                     onClick={() => setSelectedSize(item.size)}
                     className={`p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
                       isSelected
-                        ? "bg-accent-ink text-white border-accent-ink shadow-md"
+                        ? "bg-accent-ink text-bg border-accent-ink shadow-md"
                         : "bg-surface-2/40 text-text border-border/60 hover:border-text/40"
                     }`}
                   >
                     <div className="flex justify-between items-center w-full">
                       <span className="font-bold text-sm font-serif">Size {item.size}</span>
-                      {isSelected && <Check className="h-3 w-3 text-white" />}
+                      {isSelected && <Check className="h-3 w-3 text-bg" />}
                     </div>
-                    <span className={`text-[10px] mt-1 line-clamp-1 ${isSelected ? "text-white/90" : "text-muted"}`}>
+                    <span className={`text-[10px] mt-1 line-clamp-1 ${isSelected ? "text-bg/80" : "text-muted"}`}>
                       {item.height}
                     </span>
                   </button>
@@ -234,7 +234,7 @@ export function QuickViewModal() {
           {/* Action button */}
           <button
             className={`pill full w-full justify-center transition-all ${
-              isAdded ? "bg-emerald-600 text-white" : ""
+              isAdded ? "bg-emerald-700 text-white" : ""
             }`}
             type="button"
             id="qvAdd"

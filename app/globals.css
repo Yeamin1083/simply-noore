@@ -2826,3 +2826,39 @@ body.entered .hero-photo {
   flex: none;
   white-space: nowrap;
 }
+
+/* DARK MODE STATUS COLOURS
+   Status text (badges, stock, payment labels) uses Tailwind's 600–800 shades, which
+   are tuned for light backgrounds and drop below readable contrast on the dark theme.
+   In dark mode, map them to their light counterparts so every badge stays legible. */
+:root[data-theme="dark"] :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-600, .text-green-700) { color: #6EE7B7; }
+:root[data-theme="dark"] :is(.text-blue-600, .text-blue-700) { color: #93C5FD; }
+:root[data-theme="dark"] :is(.text-indigo-600, .text-indigo-700) { color: #A5B4FC; }
+:root[data-theme="dark"] :is(.text-amber-600, .text-amber-700, .text-amber-800) { color: #FCD34D; }
+:root[data-theme="dark"] :is(.text-red-500, .text-red-600, .text-red-700) { color: #FCA5A5; }
+:root[data-theme="dark"] .text-\[\#E2136E\] { color: #FF7AB6; }
+
+/* Product page: the background takes a tint of the selected colour.
+   Light mode uses the colour's own light wash; dark mode blends a little of it
+   into the dark background so text keeps its dark-mode contrast. */
+.pdp-wash {
+  background-color: var(--wash);
+  color: var(--wash-ink);
+}
+
+:root[data-theme="dark"] .pdp-wash {
+  background-color: color-mix(in srgb, var(--wash) 9%, var(--bg));
+  color: var(--text);
+}
+
+/* LIGHT MODE STATUS COLOURS
+   On light backgrounds the 500/600 shades sit around 3:1; one or two shades
+   darker keeps badges, stock labels and payment names readable. */
+:root:not([data-theme="dark"]) :is(.text-emerald-600, .text-emerald-700, .text-green-600, .text-green-700) { color: #065F46; }
+:root:not([data-theme="dark"]) :is(.text-blue-600, .text-blue-700) { color: #1D4ED8; }
+:root:not([data-theme="dark"]) :is(.text-indigo-600, .text-indigo-700) { color: #4338CA; }
+:root:not([data-theme="dark"]) :is(.text-amber-600, .text-amber-700) { color: #92400E; }
+:root:not([data-theme="dark"]) :is(.text-red-500, .text-red-600) { color: #B91C1C; }
+:root:not([data-theme="dark"]) .text-\[\#E2136E\] { color: #B00C55; }
+:root:not([data-theme="dark"]) .text-\[\#F7921E\] { color: #A04F00; }
+:root[data-theme="dark"] .text-\[\#F7921E\] { color: #FDBA74; }

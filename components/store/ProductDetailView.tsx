@@ -87,11 +87,13 @@ export function ProductDetailView({ product, fabric, bundlePiece }: ProductDetai
 
   return (
     <div
-      className="transition-colors duration-700 min-h-screen"
-      style={{
-        backgroundColor: activeVariant.washColor,
-        color: activeVariant.washInk,
-      }}
+      className="pdp-wash transition-colors duration-700 min-h-screen"
+      style={
+        {
+          "--wash": activeVariant.washColor,
+          "--wash-ink": activeVariant.washInk,
+        } as React.CSSProperties
+      }
     >
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-16 space-y-16 animate-in fade-in duration-300">
         {/* Breadcrumb */}

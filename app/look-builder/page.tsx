@@ -250,7 +250,7 @@ export default function LookBuilderPage() {
               onClick={handleAddLook}
               className={`w-full py-3.5 rounded-full text-xs uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all shadow-md ${
                 added
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-700 text-white"
                   : "bg-espresso text-bg dark:bg-accent dark:text-bg hover:opacity-95"
               }`}
             >

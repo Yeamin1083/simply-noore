@@ -734,7 +734,7 @@ function AdminContent() {
               </div>
               <button
                 onClick={() => router.push("/admin?tab=orders")}
-                className="px-3.5 py-1.5 rounded-lg bg-amber-600 text-white font-medium hover:bg-amber-700 transition-colors flex-shrink-0"
+                className="px-3.5 py-1.5 rounded-lg bg-amber-700 text-white font-medium hover:bg-amber-800 transition-colors flex-shrink-0"
               >
                 Review Orders Now
               </button>
@@ -820,7 +820,7 @@ function AdminContent() {
                         {o.status === "Ready to Dispatch" && (
                           <button
                             onClick={() => handleDispatchSteadfast(o.id)}
-                            className="px-2.5 py-1 rounded bg-accent-ink text-white font-medium hover:opacity-90"
+                            className="px-2.5 py-1 rounded bg-accent-ink text-bg font-medium hover:opacity-90"
                           >
                             Dispatch
                           </button>
@@ -1090,7 +1090,7 @@ function AdminContent() {
                   onClick={() => setOrderFilter(f)}
                   className={`px-3 py-1.5 rounded-lg uppercase tracking-wider text-[10px] font-semibold transition-all ${
                     orderFilter === f
-                      ? "bg-accent-ink text-white"
+                      ? "bg-accent-ink text-bg"
                       : "bg-surface-2/60 text-muted hover:text-text"
                   }`}
                 >
@@ -1179,7 +1179,7 @@ function AdminContent() {
                     {(o.status === "Ready to Dispatch" || o.status === "Processing") && (
                       <button
                         onClick={() => handleDispatchSteadfast(o.id)}
-                        className="px-3 py-1.5 rounded bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-sm"
+                        className="px-3 py-1.5 rounded bg-emerald-700 text-white font-medium hover:bg-emerald-800 shadow-sm"
                       >
                         Dispatch Steadfast
                       </button>
@@ -1842,7 +1842,7 @@ function AdminContent() {
                         }}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                           isSelected
-                            ? "bg-accent-ink text-white border-accent-ink shadow-sm"
+                            ? "bg-accent-ink text-bg border-accent-ink shadow-sm"
                             : "bg-surface text-muted border-border hover:border-text"
                         }`}
                       >
@@ -2264,7 +2264,7 @@ function AdminContent() {
                 onClick={() => {
                   window.print();
                 }}
-                className="px-6 py-2 rounded-full bg-accent-ink text-white font-medium flex items-center gap-2 shadow"
+                className="px-6 py-2 rounded-full bg-accent-ink text-bg font-medium flex items-center gap-2 shadow"
               >
                 <Printer className="h-4 w-4" />
                 <span>Print Packing Slip</span>

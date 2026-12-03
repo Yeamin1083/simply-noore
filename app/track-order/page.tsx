@@ -206,7 +206,7 @@ export default function TrackOrderPage() {
                   alert("Exchange request recorded! Our concierge will arrange pickup.");
                   setShowReturnModal(false);
                 }}
-                className="px-5 py-2 rounded-full bg-accent-ink text-white text-xs font-medium"
+                className="px-5 py-2 rounded-full bg-accent-ink text-bg text-xs font-medium"
               >
                 Submit Exchange
               </button>
