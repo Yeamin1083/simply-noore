@@ -38,7 +38,8 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { PopupsManager } from "@/components/admin/PopupsManager";
-import { Product, ProductVariant, OrderItem, OrderStatus, JournalArticle, Coupon } from "@/lib/types";
+import { OrdersManager, OrdersOverview } from "@/components/admin/OrdersManager";
+import { Product, ProductVariant, JournalArticle, Coupon } from "@/lib/types";
 import { formatBDT } from "@/lib/utils";
 
 // Curated high-resolution atelier aesthetic imagery presets for 1-click selection
@@ -114,10 +115,6 @@ function AdminContent() {
     deleteProduct,
     resetProducts,
     importProducts,
-    orders,
-    addOrder,
-    updateOrderStatus,
-    deleteOrder,
     siteSettings,
     updateSiteSettings,
     resetSiteSettings,
@@ -138,22 +135,6 @@ function AdminContent() {
     // No (or unknown) tab in the URL means the dashboard
     setActiveTab(tabParam && ADMIN_TABS.includes(tabParam) ? tabParam : "overview");
   }, [tabParam]);
-
-  // Orders State & Filters
-  const [orderFilter, setOrderFilter] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedOrderForSlip, setSelectedOrderForSlip] = useState<OrderItem | null>(null);
-
-  // Manual Order Modal State
-  const [showManualOrderModal, setShowManualOrderModal] = useState(false);
-  const [manualCustomer, setManualCustomer] = useState("");
-  const [manualPhone, setManualPhone] = useState("");
-  const [manualDistrict, setManualDistrict] = useState("Dhaka");
-  const [manualAddress, setManualAddress] = useState("");
-  const [manualItems, setManualItems] = useState("");
-  const [manualTotal, setManualTotal] = useState(6500);
-  const [manualPayment, setManualPayment] = useState<"COD" | "bKash" | "Nagad">("COD");
-  const [manualTrxId, setManualTrxId] = useState("");
 
   // Product Modals & Form State
   const [showProductModal, setShowProductModal] = useState(false);
@@ -493,48 +474,6 @@ function AdminContent() {
     });
   };
 
-  // Orders: Verify payment
-  const handleVerifyPayment = (orderId: string) => {
-    updateOrderStatus(orderId, "Ready to Dispatch");
-    alert(`Payment for order ${orderId} verified! Marked as Ready to Dispatch.`);
-  };
-
-  // Orders: Dispatch Steadfast
-  const handleDispatchSteadfast = (orderId: string) => {
-    const trackingCode = `ST-${Math.floor(1000000 + Math.random() * 9000000)}`;
-    updateOrderStatus(orderId, "Shipped", trackingCode);
-    alert(`Order ${orderId} dispatched via Steadfast Courier! Tracking ID: ${trackingCode}`);
-  };
-
-  // Orders: Manual Order Submission
-  const handleCreateManualOrder = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!manualCustomer || !manualPhone || !manualItems) {
-      alert("Please fill in customer name, mobile number, and ordered items.");
-      return;
-    }
-    const order: OrderItem = {
-      id: `SN-${Date.now().toString().slice(-6)}`,
-      customer: manualCustomer,
-      phone: manualPhone,
-      district: manualDistrict,
-      address: manualAddress || manualDistrict,
-      items: manualItems,
-      total: Number(manualTotal),
-      payment: manualPayment,
-      trxId: manualTrxId || undefined,
-      status: manualPayment === "COD" ? "Processing" : "Ready to Dispatch",
-      date: "Just now",
-    };
-    addOrder(order);
-    alert(`Manual order ${order.id} for ${manualCustomer} added to queue!`);
-    setShowManualOrderModal(false);
-    setManualCustomer("");
-    setManualPhone("");
-    setManualAddress("");
-    setManualItems("");
-    setManualTrxId("");
-  };
 
   // Journal: Open Create / Edit
   const openCreateArticle = () => {
@@ -624,23 +563,6 @@ function AdminContent() {
     setTimeout(() => setSettingsSavedToast(false), 3000);
   };
 
-  // Filtered Orders
-  const filteredOrders = orders.filter((o) => {
-    if (orderFilter !== "all" && o.status.toLowerCase().replace(/\s+/g, "-") !== orderFilter) {
-      return false;
-    }
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      return (
-        o.id.toLowerCase().includes(q) ||
-        o.customer.toLowerCase().includes(q) ||
-        o.phone.includes(q) ||
-        (o.trxId && o.trxId.toLowerCase().includes(q))
-      );
-    }
-    return true;
-  });
-
   // Filtered Products
   const filteredProducts = products.filter((p) => {
     if (productCategoryFilter !== "all" && p.category !== productCategoryFilter) {
@@ -658,9 +580,6 @@ function AdminContent() {
   });
 
   // Calculate Live Overview Stats
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.status !== "Cancelled" ? o.total : 0), 0);
-  const activeOrdersCount = orders.filter((o) => o.status !== "Delivered" && o.status !== "Cancelled").length;
-  const pendingBkashCount = orders.filter((o) => (o.payment === "bKash" || o.payment === "Nagad") && o.status === "Pending").length;
   const lowStockCount = products.filter((p) => (p.variants?.[0]?.stockCount ?? 0) <= 5).length;
 
   return (
@@ -671,176 +590,7 @@ function AdminContent() {
         <p className="text-sm text-muted mt-1 max-w-2xl">{ADMIN_TAB_META[activeTab].description}</p>
       </header>
 
-      {activeTab === "overview" && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          {/* Live Metrics Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-surface border border-border shadow-sm space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-muted font-medium font-mono">
-                Total Store Revenue
-              </span>
-              <p className="font-serif text-2xl md:text-3xl font-semibold text-text">
-                {formatBDT(totalRevenue)}
-              </p>
-              <div className="flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
-                <TrendingUp className="h-3 w-3" />
-                <span>Across {orders.length} total orders</span>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-surface border border-border shadow-sm space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-muted font-medium font-mono">
-                Active Orders
-              </span>
-              <p className="font-serif text-2xl md:text-3xl font-semibold text-text">
-                {activeOrdersCount}
-              </p>
-              <span className="text-[11px] text-muted">
-                {orders.filter((o) => o.status === "Ready to Dispatch").length} ready for Steadfast courier
-              </span>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-surface border border-border shadow-sm space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-muted font-medium font-mono">
-                bKash / Nagad Verification
-              </span>
-              <p className="font-serif text-2xl md:text-3xl font-semibold text-[#E2136E]">
-                {pendingBkashCount} Pending
-              </p>
-              <span className="text-[11px] text-muted">TrxID verification needed</span>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-surface border border-border shadow-sm space-y-1">
-              <span className="text-[11px] uppercase tracking-wider text-muted font-medium font-mono">
-                Total Products Listed
-              </span>
-              <p className="font-serif text-2xl md:text-3xl font-semibold text-text">
-                {products.length} Products
-              </p>
-              <span className={`text-[11px] font-medium ${lowStockCount > 0 ? "text-amber-600" : "text-emerald-600"}`}>
-                {lowStockCount > 0 ? `${lowStockCount} items low in stock` : "All in healthy stock"}
-              </span>
-            </div>
-          </div>
-
-          {/* Quick Notice Alert */}
-          {pendingBkashCount > 0 && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-text">
-              <div className="flex items-center gap-2.5">
-                <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                <span>
-                  <strong>Action Needed:</strong> {pendingBkashCount} customer order(s) waiting for bKash/Nagad TrxID verification before courier dispatch.
-                </span>
-              </div>
-              <button
-                onClick={() => router.push("/admin?tab=orders")}
-                className="px-3.5 py-1.5 rounded-lg bg-amber-700 text-white font-medium hover:bg-amber-800 transition-colors flex-shrink-0"
-              >
-                Review Orders Now
-              </button>
-            </div>
-          )}
-
-          {/* Recent Orders Overview */}
-          <div className="p-6 rounded-2xl bg-surface border border-border space-y-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-serif text-xl font-medium text-text">Recent Orders</h2>
-                <p className="text-xs text-muted">Live customer orders from website checkout</p>
-              </div>
-              <button
-                onClick={() => router.push("/admin?tab=orders")}
-                className="text-xs text-accent-ink hover:underline font-medium flex items-center gap-1"
-              >
-                <span>View All ({orders.length})</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-surface-2/40 text-muted border-b border-border font-medium uppercase tracking-wider font-mono">
-                  <tr>
-                    <th className="p-3">Order ID</th>
-                    <th className="p-3">Customer</th>
-                    <th className="p-3">Items</th>
-                    <th className="p-3">Payment</th>
-                    <th className="p-3">Total</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/20 text-text">
-                  {orders.slice(0, 5).map((o) => (
-                    <tr key={o.id} className="hover:bg-surface-2/30 transition-colors">
-                      <td className="p-3 font-mono font-medium">{o.id}</td>
-                      <td className="p-3">
-                        <span className="font-medium block">{o.customer}</span>
-                        <span className="text-muted text-[11px]">{o.phone} • {o.district}</span>
-                      </td>
-                      <td className="p-3 max-w-xs truncate">{o.items}</td>
-                      <td className="p-3">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                            o.payment === "bKash"
-                              ? "bg-[#E2136E]/10 text-[#E2136E]"
-                              : o.payment === "Nagad"
-                              ? "bg-amber-500/10 text-amber-700"
-                              : "bg-surface-2 text-muted"
-                          }`}
-                        >
-                          {o.payment} {o.trxId && `(${o.trxId})`}
-                        </span>
-                      </td>
-                      <td className="p-3 font-medium">{formatBDT(o.total)}</td>
-                      <td className="p-3">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                            o.status === "Delivered"
-                              ? "bg-emerald-500/15 text-emerald-600"
-                              : o.status === "Shipped"
-                              ? "bg-blue-500/15 text-blue-600"
-                              : o.status === "Ready to Dispatch"
-                              ? "bg-indigo-500/15 text-indigo-600"
-                              : "bg-amber-500/15 text-amber-600"
-                          }`}
-                        >
-                          {o.status}
-                        </span>
-                      </td>
-                      <td className="p-3 text-right space-x-2">
-                        {o.status === "Pending" && (
-                          <button
-                            onClick={() => handleVerifyPayment(o.id)}
-                            className="px-2.5 py-1 rounded bg-[#E2136E] text-white font-medium hover:opacity-90"
-                          >
-                            Verify
-                          </button>
-                        )}
-                        {o.status === "Ready to Dispatch" && (
-                          <button
-                            onClick={() => handleDispatchSteadfast(o.id)}
-                            className="px-2.5 py-1 rounded bg-accent-ink text-bg font-medium hover:opacity-90"
-                          >
-                            Dispatch
-                          </button>
-                        )}
-                        <button
-                          onClick={() => setSelectedOrderForSlip(o)}
-                          className="px-2 py-1 rounded border border-border hover:bg-surface-2 text-muted hover:text-text"
-                          title="Print Packing Slip"
-                        >
-                          <Printer className="h-3.5 w-3.5 inline" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
+      {activeTab === "overview" && <OrdersOverview productCount={products.length} lowStockCount={lowStockCount} />}
 
       {/* ============================================================== */}
       {/* 2. PRODUCTS & DRESSES CATALOGUE TAB */}
@@ -1056,167 +806,7 @@ function AdminContent() {
       {/* ============================================================== */}
       {/* 3. ORDERS QUEUE TAB */}
       {/* ============================================================== */}
-      {activeTab === "orders" && (
-        <div className="p-6 rounded-2xl bg-surface border border-border space-y-6 animate-in fade-in duration-200">
-          <div className="adm-section-head adm-section-head--end">
-            <div className="adm-actions">
-              <button
-                onClick={() => setShowManualOrderModal(true)}
-                className="adm-btn adm-btn-primary"
-              >
-                <Plus className="h-4 w-4" />
-                <span>New phone order</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Filter and Search Bar */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="h-3.5 w-3.5 absolute left-3 top-3 text-muted" />
-              <input
-                type="text"
-                placeholder="Search reference, customer, phone, or TrxID..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-2/40 border border-border text-xs text-text focus:outline-none"
-              />
-            </div>
-
-            <div className="adm-chips items-center text-xs">
-              {["all", "pending", "processing", "ready-to-dispatch", "shipped", "delivered"].map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setOrderFilter(f)}
-                  className={`px-3 py-1.5 rounded-lg uppercase tracking-wider text-[10px] font-semibold transition-all ${
-                    orderFilter === f
-                      ? "bg-accent-ink text-bg"
-                      : "bg-surface-2/60 text-muted hover:text-text"
-                  }`}
-                >
-                  {f.replace(/-/g, " ")}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Orders List */}
-          <div className="divide-y divide-border/20">
-            {filteredOrders.length === 0 ? (
-              <div className="py-12 text-center text-muted text-xs">
-                No orders found.
-              </div>
-            ) : (
-              filteredOrders.map((o) => (
-                <div key={o.id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono font-bold text-text text-sm">{o.id}</span>
-                      <span className="text-muted">• {o.customer}</span>
-                      <span className="text-muted text-[11px] font-mono">({o.phone})</span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-muted">
-                        {o.date}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                          o.status === "Delivered"
-                            ? "bg-emerald-500/15 text-emerald-600"
-                            : o.status === "Shipped"
-                            ? "bg-blue-500/15 text-blue-600"
-                            : o.status === "Ready to Dispatch"
-                            ? "bg-indigo-500/15 text-indigo-600"
-                            : "bg-amber-500/15 text-amber-600"
-                        }`}
-                      >
-                        {o.status}
-                      </span>
-                    </div>
-
-                    <p className="text-text font-medium">{o.items}</p>
-                    <p className="text-muted text-[11px]">
-                      Destination: <strong>{o.district}</strong> {o.address && `(${o.address})`} • Payment:{" "}
-                      <span className="font-semibold text-text">{o.payment}</span> {o.trxId && `(TrxID: ${o.trxId})`} • Total:{" "}
-                      <strong>{formatBDT(o.total)}</strong>
-                      {o.courier && (
-                        <span className="ml-2 text-accent-ink font-mono font-bold">
-                          [Steadfast: {o.courier}]
-                        </span>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="adm-actions">
-                    {/* Status Changer Select */}
-                    <select
-                      value={o.status}
-                      onChange={(e) => updateOrderStatus(o.id, e.target.value as OrderStatus)}
-                      className="px-2 py-1 rounded bg-surface border border-border text-xs text-text font-medium focus:outline-none focus:ring-1 focus:ring-accent-ink"
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Processing">Processing</option>
-                      <option value="Ready to Dispatch">Ready to Dispatch</option>
-                      <option value="Shipped">Shipped</option>
-                      <option value="Delivered">Delivered</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
-
-                    {o.status === "Pending" && (
-                      <button
-                        onClick={() => handleVerifyPayment(o.id)}
-                        className="px-3 py-1.5 rounded bg-[#E2136E] text-white font-medium hover:opacity-90 shadow-sm"
-                      >
-                        Verify Payment
-                      </button>
-                    )}
-                    {o.status === "Processing" && (
-                      <button
-                        onClick={() => updateOrderStatus(o.id, "Ready to Dispatch")}
-                        className="px-3 py-1.5 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 shadow-sm"
-                      >
-                        Ready to Dispatch
-                      </button>
-                    )}
-                    {(o.status === "Ready to Dispatch" || o.status === "Processing") && (
-                      <button
-                        onClick={() => handleDispatchSteadfast(o.id)}
-                        className="px-3 py-1.5 rounded bg-emerald-700 text-white font-medium hover:bg-emerald-800 shadow-sm"
-                      >
-                        Dispatch Steadfast
-                      </button>
-                    )}
-                    {o.status === "Shipped" && (
-                      <button
-                        onClick={() => updateOrderStatus(o.id, "Delivered")}
-                        className="px-3 py-1.5 rounded bg-surface-2 text-text font-medium hover:bg-emerald-500/20"
-                      >
-                        Mark Delivered
-                      </button>
-                    )}
-                    <button
-                      onClick={() => setSelectedOrderForSlip(o)}
-                      className="px-3 py-1.5 rounded border border-border hover:bg-surface-2 text-muted hover:text-text flex items-center gap-1.5"
-                    >
-                      <Printer className="h-3.5 w-3.5" />
-                      <span>Packing Slip</span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (confirm(`Delete order ${o.id}?`)) {
-                          deleteOrder(o.id);
-                        }
-                      }}
-                      className="p-1.5 rounded text-red-600 hover:bg-red-500/10"
-                      title="Delete Order"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+      {activeTab === "orders" && <OrdersManager />}
 
       {/* ============================================================== */}
       {/* 4. BLOG & STORIES TAB */}
@@ -1886,138 +1476,6 @@ function AdminContent() {
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* MANUAL ORDER MODAL */}
-      {/* ============================================================== */}
-      {showManualOrderModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-border/30 pb-3">
-              <div>
-                <h3 className="font-serif text-xl font-medium text-text">Create Phone / Custom Order</h3>
-                <p className="text-xs text-muted">Add customer order directly into delivery queue.</p>
-              </div>
-              <button onClick={() => setShowManualOrderModal(false)} className="text-muted hover:text-text">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateManualOrder} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-muted block mb-1">Customer Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={manualCustomer}
-                    onChange={(e) => setManualCustomer(e.target.value)}
-                    placeholder="Customer Name"
-                    className="w-full p-2 rounded bg-bg border border-border text-text focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-muted block mb-1">Mobile Number *</label>
-                  <input
-                    type="tel"
-                    required
-                    value={manualPhone}
-                    onChange={(e) => setManualPhone(e.target.value)}
-                    placeholder="017XXXXXXXX"
-                    className="w-full p-2 rounded bg-bg border border-border text-text font-mono focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-muted block mb-1">Delivery District *</label>
-                  <input
-                    type="text"
-                    required
-                    value={manualDistrict}
-                    onChange={(e) => setManualDistrict(e.target.value)}
-                    placeholder="Dhaka / Chattogram"
-                    className="w-full p-2 rounded bg-bg border border-border text-text focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-muted block mb-1">Full Street Address</label>
-                  <input
-                    type="text"
-                    value={manualAddress}
-                    onChange={(e) => setManualAddress(e.target.value)}
-                    placeholder="House, Road, Area"
-                    className="w-full p-2 rounded bg-bg border border-border text-text focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-muted block mb-1">Items Ordered *</label>
-                <input
-                  type="text"
-                  required
-                  value={manualItems}
-                  onChange={(e) => setManualItems(e.target.value)}
-                  placeholder="e.g. Rawdah Abaya (Sage Olive, 54) x1"
-                  className="w-full p-2 rounded bg-bg border border-border text-text focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="text-muted block mb-1">Total (Taka) *</label>
-                  <input
-                    type="number"
-                    required
-                    value={manualTotal}
-                    onChange={(e) => setManualTotal(Number(e.target.value))}
-                    className="w-full p-2 rounded bg-bg border border-border text-text font-mono focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="text-muted block mb-1">Payment Method</label>
-                  <select
-                    value={manualPayment}
-                    onChange={(e) => setManualPayment(e.target.value as any)}
-                    className="w-full p-2 rounded bg-bg border border-border text-text focus:outline-none"
-                  >
-                    <option value="COD">COD</option>
-                    <option value="bKash">bKash</option>
-                    <option value="Nagad">Nagad</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-muted block mb-1">TrxID (if paid)</label>
-                  <input
-                    type="text"
-                    value={manualTrxId}
-                    onChange={(e) => setManualTrxId(e.target.value)}
-                    placeholder="9J47KLP3Q"
-                    className="w-full p-2 rounded bg-bg border border-border text-text font-mono focus:outline-none uppercase"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-border/30">
-                <button
-                  type="button"
-                  onClick={() => setShowManualOrderModal(false)}
-                  className="px-4 py-2 rounded-full border border-border text-muted"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="adm-btn adm-btn-primary"
-                >
-                  Create Order
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* ============================================================== */}
       {/* JOURNAL CREATE / EDIT MODAL */}
@@ -2195,84 +1653,6 @@ function AdminContent() {
         </div>
       )}
 
-      {/* ============================================================== */}
-      {/* PACKING SLIP / INVOICE PRINT MODAL */}
-      {/* ============================================================== */}
-      {selectedOrderForSlip && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-surface border border-border rounded-2xl max-w-lg w-full p-6 md:p-8 space-y-6 shadow-2xl">
-            <div className="flex justify-between items-start border-b border-border/30 pb-4">
-              <div>
-                <span className="font-serif text-2xl font-bold tracking-tight text-text">
-                  Simply <em>Nooré</em>
-                </span>
-                <p className="text-[11px] text-muted">Dhaka Customer Delivery Consignment</p>
-              </div>
-              <button onClick={() => setSelectedOrderForSlip(null)} className="text-muted hover:text-text">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-surface-2/40 border border-border/40 font-mono">
-                <div>
-                  <span className="text-muted block text-[10px] uppercase">Order ID</span>
-                  <strong className="text-sm text-text">{selectedOrderForSlip.id}</strong>
-                </div>
-                <div>
-                  <span className="text-muted block text-[10px] uppercase">Steadfast Tracking</span>
-                  <strong className="text-accent-ink">{selectedOrderForSlip.courier || "Booking Pending"}</strong>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-muted block text-[10px] uppercase font-semibold">Recipient</span>
-                <p className="font-semibold text-text text-sm">{selectedOrderForSlip.customer}</p>
-                <p className="text-muted">{selectedOrderForSlip.phone}</p>
-                <p className="text-muted">{selectedOrderForSlip.district} {selectedOrderForSlip.address && `— ${selectedOrderForSlip.address}`}</p>
-              </div>
-
-              <div className="border-t border-b border-border/30 py-3">
-                <span className="text-muted block text-[10px] uppercase font-semibold mb-1">Items Enclosed</span>
-                <p className="font-medium text-text">{selectedOrderForSlip.items}</p>
-              </div>
-
-              <div className="flex justify-between items-baseline pt-1">
-                <div>
-                  <span className="text-muted block text-[10px] uppercase font-semibold">Payment Method</span>
-                  <span className="font-semibold text-text">
-                    {selectedOrderForSlip.payment === "COD" ? "Cash on Delivery" : `Advance Paid (${selectedOrderForSlip.payment})`}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-muted block text-[10px] uppercase font-semibold">Payable to Rider</span>
-                  <span className="text-lg font-serif font-bold text-accent-ink">
-                    {selectedOrderForSlip.payment === "COD" ? formatBDT(selectedOrderForSlip.total) : "৳0 (Fully Paid)"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-4 border-t border-border/30">
-              <button
-                onClick={() => setSelectedOrderForSlip(null)}
-                className="px-4 py-2 rounded-full border border-border text-muted hover:text-text"
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  window.print();
-                }}
-                className="px-6 py-2 rounded-full bg-accent-ink text-bg font-medium flex items-center gap-2 shadow"
-              >
-                <Printer className="h-4 w-4" />
-                <span>Print Packing Slip</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

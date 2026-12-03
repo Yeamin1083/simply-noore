@@ -4,8 +4,6 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   CartItem,
   Product,
-  OrderItem,
-  OrderStatus,
   SiteSettings,
   JournalArticle,
   Coupon,
@@ -49,64 +47,6 @@ export const INITIAL_POPUPS: Popup[] = [
   },
 ];
 
-export const INITIAL_ORDERS: OrderItem[] = [
-  {
-    id: "SN-2610-48219",
-    customer: "Farzana Yasmin",
-    phone: "01712-345678",
-    district: "Dhaka",
-    address: "House 24, Road 7A, Dhanmondi",
-    items: "Rawdah Draped Abaya (Terracotta, 54) x1",
-    total: 6930,
-    payment: "COD",
-    status: "Processing",
-    date: "10 mins ago",
-  },
-  {
-    id: "SN-2610-48218",
-    customer: "Nafisa Anjum",
-    phone: "01844-987654",
-    district: "Chattogram",
-    address: "Plot 12, Nasirabad Housing Society",
-    items: "Layla Monochrome Ensemble (Sage Olive, 56) x1, Safia Structured Corset (Oat, M) x1",
-    total: 13250,
-    payment: "bKash",
-    trxId: "9J47KLP3Q",
-    senderPhone: "01844-987654",
-    status: "Ready to Dispatch",
-    date: "42 mins ago",
-    courier: "Steadfast Pending",
-  },
-  {
-    id: "SN-2610-48217",
-    customer: "Taslima Begum",
-    phone: "01911-223344",
-    district: "Sylhet",
-    address: "Mirboxtula, Zindabazar",
-    items: "Qamar Crinkle Silk Abaya (Oat, 54) x1",
-    total: 7530,
-    payment: "COD",
-    status: "Shipped",
-    date: "2 hours ago",
-    courier: "ST-8829104",
-  },
-  {
-    id: "SN-2610-48216",
-    customer: "Sadia Rahman",
-    phone: "01733-112233",
-    district: "Dhaka",
-    address: "Sector 4, Uttara",
-    items: "Nur Minimalist Cocoon Abaya (Ink Navy, 52) x1",
-    total: 5480,
-    payment: "bKash",
-    trxId: "8BL9921XP",
-    senderPhone: "01733-112233",
-    status: "Delivered",
-    date: "5 hours ago",
-    courier: "ST-8829091",
-  },
-];
-
 interface StoreContextType {
   theme: "light" | "dark";
   toggleTheme: () => void;
@@ -131,11 +71,6 @@ interface StoreContextType {
   deleteProduct: (id: string) => void;
   resetProducts: () => void;
   importProducts: (newProducts: Product[]) => void;
-  // Order management
-  orders: OrderItem[];
-  addOrder: (order: OrderItem) => void;
-  updateOrderStatus: (orderId: string, status: OrderStatus, courier?: string) => void;
-  deleteOrder: (orderId: string) => void;
   // Settings management
   siteSettings: SiteSettings;
   updateSiteSettings: (settings: Partial<SiteSettings>) => void;
@@ -174,7 +109,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Core managed entities
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
-  const [orders, setOrders] = useState<OrderItem[]>(INITIAL_ORDERS);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [articles, setArticles] = useState<JournalArticle[]>(INITIAL_ARTICLES as JournalArticle[]);
   const [coupons, setCoupons] = useState<Coupon[]>(INITIAL_COUPONS);
@@ -201,14 +135,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(savedProducts);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setProducts(parsed);
-        }
-      }
-
-      const savedOrders = localStorage.getItem("sn_orders");
-      if (savedOrders) {
-        const parsed = JSON.parse(savedOrders);
-        if (Array.isArray(parsed)) {
-          setOrders(parsed);
         }
       }
 
@@ -380,40 +306,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("sn_products", JSON.stringify(newProducts));
     } catch {}
   };
-
-  // ORDER MANAGEMENT METHODS
-  const addOrder = (order: OrderItem) => {
-    setOrders((prev) => {
-      const updated = [order, ...prev];
-      try {
-        localStorage.setItem("sn_orders", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const updateOrderStatus = (orderId: string, status: OrderStatus, courier?: string) => {
-    setOrders((prev) => {
-      const updated = prev.map((o) =>
-        o.id === orderId ? { ...o, status, ...(courier ? { courier } : {}) } : o
-      );
-      try {
-        localStorage.setItem("sn_orders", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const deleteOrder = (orderId: string) => {
-    setOrders((prev) => {
-      const updated = prev.filter((o) => o.id !== orderId);
-      try {
-        localStorage.setItem("sn_orders", JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
   // SITE SETTINGS METHODS
   const updateSiteSettings = (settings: Partial<SiteSettings>) => {
     setSiteSettings((prev) => {
@@ -577,11 +469,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         deleteProduct,
         resetProducts,
         importProducts,
-        // Order Management
-        orders,
-        addOrder,
-        updateOrderStatus,
-        deleteOrder,
         // Site Settings
         siteSettings,
         updateSiteSettings,

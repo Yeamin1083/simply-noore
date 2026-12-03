@@ -24,9 +24,11 @@ import {
   BookOpen,
   Tag,
   Megaphone,
+  LogOut,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { assetPath } from "@/lib/utils";
+import { AdminAuthGate, useAdminAuth, useAdminOrders } from "@/components/admin/AdminAuth";
 
 type NavItem = { label: string; href: string; icon: any; badge?: string };
 type NavSection = { group: string; items: NavItem[] };
@@ -79,15 +81,24 @@ function AdminNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate
   );
 }
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { theme, toggleTheme, orders, products, popups } = useStore();
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminAuthGate>
+      <AdminShell>{children}</AdminShell>
+    </AdminAuthGate>
+  );
+}
+
+function AdminShell({ children }: { children: React.ReactNode }) {
+  const { theme, toggleTheme, products, popups } = useStore();
+  const { orders } = useAdminOrders();
+  const { profile, signOut, mode } = useAdminAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const openOrders = orders.filter((o) => o.status !== "Delivered" && o.status !== "Cancelled").length;
+  // Orders that need someone to act: new, or a payment to check
+  const openOrders = orders.filter(
+    (o) => o.status === "pending" || o.paymentStatus === "awaiting_verification" || o.paymentStatus === "rejected"
+  ).length;
   const livePopups = popups.filter((p) => p.active).length;
 
   const sections: NavSection[] = [
@@ -176,6 +187,10 @@ export default function AdminLayout({
         </Suspense>
 
         <div className="p-3 border-t border-border space-y-1">
+          <div className="px-3 py-2">
+            <p className="text-sm text-text truncate">{profile.displayName || profile.email}</p>
+            <p className="text-xs text-muted capitalize">{mode === "local" ? "Demo mode" : profile.role}</p>
+          </div>
           <Link
             href="/"
             className="flex items-center justify-between px-3 py-2 rounded-lg text-sm text-muted hover:text-text hover:bg-surface-2/60 transition-colors"
@@ -190,11 +205,25 @@ export default function AdminLayout({
             <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
             {theme === "light" ? <Moon className="h-3.5 w-3.5" aria-hidden="true" /> : <Sun className="h-3.5 w-3.5" aria-hidden="true" />}
           </button>
+          {mode === "online" && (
+            <button
+              onClick={signOut}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-muted hover:text-text hover:bg-surface-2/60 transition-colors"
+            >
+              <span>Sign out</span>
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </aside>
 
       {/* Content */}
       <div className="flex-1 flex flex-col min-w-0">
+        {mode === "local" && (
+          <p role="note" className="mx-4 md:mx-8 mt-4 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm text-amber-700">
+            Demo mode: the online database isn't connected, so orders are saved in this browser only.
+          </p>
+        )}
         <main className="flex-1 px-4 py-5 md:px-8 md:py-8">{children}</main>
       </div>
 
