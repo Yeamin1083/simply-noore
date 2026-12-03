@@ -14,10 +14,39 @@ import {
   Sparkles,
   ArrowRight,
   ChevronRight,
+  ChevronDown,
   PhoneCall,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
+import { assetPath } from "@/lib/utils";
 import { QuickSearchModal } from "@/components/search/QuickSearchModal";
+
+type NavLinkItem = { href: string; en: string; bn: string };
+
+// One list of destinations, shared by the desktop menu and the mobile drawer
+const SHOP_LINKS: NavLinkItem[] = [
+  { href: "/shop", en: "All pieces", bn: "সকল পোশাক" },
+  { href: "/category/abayas", en: "Abayas", bn: "আবায়া" },
+  { href: "/category/three-piece-sets", en: "Three-piece sets", bn: "থ্রি পিস সেট" },
+  { href: "/category/corsets", en: "Corsets & belts", bn: "করসেট ও বেল্ট" },
+  { href: "/drops", en: "New drop", bn: "নতুন ড্রপ" },
+];
+
+const EXPLORE_LINKS: NavLinkItem[] = [
+  { href: "/style-finder", en: "Style finder", bn: "স্টাইল ফাইন্ডার" },
+  { href: "/look-builder", en: "Build a look", bn: "লুক তৈরি করুন" },
+  { href: "/fabrics", en: "Fabric guide", bn: "ফেব্রিক গাইড" },
+  { href: "/journal", en: "Journal", bn: "জার্নাল" },
+];
+
+const HELP_LINKS: NavLinkItem[] = [
+  { href: "/track-order", en: "Track your order", bn: "অর্ডার ট্র্যাক করুন" },
+  { href: "/size-guide", en: "Size guide", bn: "সাইজ গাইড" },
+  { href: "/delivery-returns", en: "Delivery & returns", bn: "ডেলিভারি ও রিটার্ন" },
+  { href: "/contact", en: "Contact us", bn: "যোগাযোগ" },
+];
+
+const normalisePath = (p?: string | null) => (p && p !== "/" ? p.replace(/\/$/, "") : "/");
 
 export function Navbar() {
   const pathname = usePathname();
@@ -36,11 +65,28 @@ export function Navbar() {
   const [isPopping, setIsPopping] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shopMenuOpen, setShopMenuOpen] = useState(false);
+  const current = normalisePath(pathname);
+  const isActive = (href: string) => current === href || (href !== "/" && current.startsWith(href + "/"));
+  const shopActive = current === "/women" || SHOP_LINKS.some((l) => isActive(l.href));
 
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
+    setShopMenuOpen(false);
   }, [pathname]);
+
+  // Close menus with Escape
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShopMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     let lastY = 0;
@@ -105,66 +151,117 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen(true)}
               className="lg:hidden p-2 rounded-full hover:bg-white/10 transition-colors"
               aria-label="Open menu"
+              aria-expanded={mobileMenuOpen}
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            {/* Desktop Navigation Links */}
+            {/* Desktop navigation: Shop (with categories), Style finder, Journal */}
             <div className="hidden lg:flex items-center gap-6 text-[12px] font-medium tracking-[0.14em] uppercase">
-              <Link
-                href="/women"
-                className={`transition-colors hover:text-accent dark:hover:text-[#DFCA9B] relative py-1 ${
-                  pathname === "/women" ? "text-accent dark:text-[#DFCA9B] font-semibold" : "opacity-90"
-                }`}
+              <div
+                className="relative"
+                onMouseEnter={() => setShopMenuOpen(true)}
+                onMouseLeave={() => setShopMenuOpen(false)}
               >
-                {lang === "bn" ? "নারী" : "Women"}
-                {pathname === "/women" && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent dark:bg-[#DFCA9B] rounded-full" />
-                )}
-              </Link>
+                <button
+                  type="button"
+                  onClick={() => setShopMenuOpen((o) => !o)}
+                  aria-expanded={shopMenuOpen}
+                  aria-controls="shop-menu"
+                  className={`inline-flex items-center gap-1 py-1 uppercase tracking-[0.14em] transition-colors hover:text-[#DFCA9B] relative ${
+                    shopActive || shopMenuOpen ? "text-[#DFCA9B]" : "opacity-90"
+                  }`}
+                >
+                  {lang === "bn" ? "শপ" : "Shop"}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${shopMenuOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                  {shopActive && (
+                    <span className="absolute -bottom-0.5 left-0 right-4 h-[2px] bg-[#DFCA9B] rounded-full" />
+                  )}
+                </button>
 
-              <Link
-                href="/shop"
-                className={`transition-colors hover:text-accent dark:hover:text-[#DFCA9B] relative py-1 ${
-                  pathname === "/shop" ? "text-accent dark:text-[#DFCA9B] font-semibold" : "opacity-90"
-                }`}
-              >
-                {lang === "bn" ? "কালেকশন" : "Collections"}
-                {pathname === "/shop" && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent dark:bg-[#DFCA9B] rounded-full" />
+                {shopMenuOpen && (
+                  // pt-4 bridges the gap so the menu stays open while the pointer moves into it
+                  <div id="shop-menu" className="absolute left-0 top-full pt-4 z-50">
+                    <div className="w-[420px] grid grid-cols-2 gap-6 p-5 rounded-2xl bg-[#1C2620] dark:bg-[#121614] text-[#F6F3EA] border border-white/15 shadow-2xl normal-case tracking-normal">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#C3CDBF] mb-2">
+                          {lang === "bn" ? "শপ" : "Shop"}
+                        </p>
+                        <ul className="space-y-0.5">
+                          {SHOP_LINKS.map((l) => (
+                            <li key={l.href}>
+                              <Link
+                                href={l.href}
+                                aria-current={isActive(l.href) ? "page" : undefined}
+                                className={`block px-2 py-1.5 -mx-2 rounded-lg text-sm transition-colors hover:bg-white/10 ${
+                                  isActive(l.href) ? "text-[#DFCA9B] font-semibold" : "text-[#F6F3EA]"
+                                }`}
+                              >
+                                {lang === "bn" ? l.bn : l.en}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#C3CDBF] mb-2">
+                          {lang === "bn" ? "আবিষ্কার" : "Explore"}
+                        </p>
+                        <ul className="space-y-0.5">
+                          {EXPLORE_LINKS.map((l) => (
+                            <li key={l.href}>
+                              <Link
+                                href={l.href}
+                                aria-current={isActive(l.href) ? "page" : undefined}
+                                className={`block px-2 py-1.5 -mx-2 rounded-lg text-sm transition-colors hover:bg-white/10 ${
+                                  isActive(l.href) ? "text-[#DFCA9B] font-semibold" : "text-[#F6F3EA]"
+                                }`}
+                              >
+                                {lang === "bn" ? l.bn : l.en}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </Link>
+              </div>
 
-              <Link
-                href="/journal"
-                className={`transition-colors hover:text-accent dark:hover:text-[#DFCA9B] relative py-1 ${
-                  pathname === "/journal" ? "text-accent dark:text-[#DFCA9B] font-semibold" : "opacity-90"
-                }`}
-              >
-                {lang === "bn" ? "জার্নাল" : "Journal"}
-                {pathname === "/journal" && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent dark:bg-[#DFCA9B] rounded-full" />
-                )}
-              </Link>
-
-              <Link
-                href="/style-finder"
-                className="inline-flex items-center gap-1 text-[#DFCA9B] hover:text-white transition-colors"
-              >
-                <Sparkles className="w-3 h-3 text-[#DFCA9B]" />
-                <span>{lang === "bn" ? "স্টাইল এডিট" : "Edit Finder"}</span>
-              </Link>
+              {[EXPLORE_LINKS[0], EXPLORE_LINKS[3]].map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                  className={`transition-colors hover:text-[#DFCA9B] relative py-1 ${
+                    isActive(l.href) ? "text-[#DFCA9B] font-semibold" : "opacity-90"
+                  }`}
+                >
+                  {lang === "bn" ? l.bn : l.en}
+                  {isActive(l.href) && (
+                    <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-[#DFCA9B] rounded-full" />
+                  )}
+                </Link>
+              ))}
             </div>
           </div>
 
           {/* Center: Iconic Luxury Logo */}
           <Link
             href="/"
-            className="font-serif text-2xl sm:text-3xl font-medium tracking-tight hover:opacity-90 transition-opacity flex items-center justify-center py-0.5"
-            aria-label="Simply Nooré Homepage"
+            className="flex items-center justify-center py-1 hover:opacity-85 transition-opacity"
+            aria-label="Simply Nooré home"
           >
-            <span>Simply</span>
-            <em className="font-serif italic font-normal ml-1.5 text-accent dark:text-[#DFCA9B]">Nooré</em>
+            <img
+              src={assetPath("/logo/wordmark-light.png")}
+              alt="Simply Nooré"
+              width={880}
+              height={192}
+              className="h-6 sm:h-7 w-auto"
+            />
           </Link>
 
           {/* Right: Curated Utility Actions */}
@@ -202,15 +299,6 @@ export function Navbar() {
               )}
             </button>
 
-            {/* Admin Badge link (Desktop) */}
-            <Link
-              href="/admin"
-              className="hidden xl:inline-flex items-center text-[9px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full border border-white/20 hover:bg-white/10 opacity-75 hover:opacity-100 transition-opacity"
-              title="Atelier Admin Portal"
-            >
-              Admin
-            </Link>
-
             {/* Wishlist */}
             <Link
               href="/wishlist"
@@ -223,7 +311,7 @@ export function Navbar() {
                 fill={wishlist.length > 0 ? "currentColor" : "none"}
               />
               {wishlist.length > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-[#DFCA9B] text-espresso font-bold text-[9px] rounded-full flex items-center justify-center">
+                <span className="absolute top-1 right-1 w-4 h-4 bg-[#DFCA9B] text-[#1A1410] font-bold text-[9px] rounded-full flex items-center justify-center">
                   {wishlist.length}
                 </span>
               )}
@@ -255,22 +343,29 @@ export function Navbar() {
         <div className="fixed inset-0 z-50 flex">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300"
+            className="fixed inset-0 bg-[var(--overlay)] backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-full max-w-sm h-full bg-surface dark:bg-[#121614] text-text border-r border-border shadow-2xl flex flex-col justify-between p-6 z-10 animate-in slide-in-from-left duration-300 overflow-y-auto">
+          <div className="relative w-full max-w-sm h-full bg-surface dark:bg-[#121614] text-text border-r border-border shadow-2xl flex flex-col justify-between p-6 z-10 overflow-y-auto">
             {/* Header */}
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-border/60">
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="font-serif text-2xl font-medium"
+                  className="flex items-center"
+                  aria-label="Simply Nooré home"
                 >
-                  Simply <em className="italic text-accent-ink dark:text-[#DFCA9B]">Nooré</em>
+                  <img
+                    src={assetPath(theme === "dark" ? "/logo/wordmark-light.png" : "/logo/wordmark-dark.png")}
+                    alt="Simply Nooré"
+                    width={880}
+                    height={192}
+                    className="h-7 w-auto"
+                  />
                 </Link>
 
                 <button
@@ -288,152 +383,113 @@ export function Navbar() {
                   setMobileMenuOpen(false);
                   setSearchOpen(true);
                 }}
-                className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-surface-2/60 border border-border/60 text-muted text-xs tracking-wide my-6 hover:text-text"
+                className="w-full flex items-center gap-2.5 px-4 py-3 rounded-xl bg-bg border border-border text-muted text-sm my-6 hover:text-text hover:border-text/30 transition-colors"
               >
-                <div className="flex items-center gap-2.5">
-                  <Search className="w-4 h-4 opacity-70" />
-                  <span>{lang === "bn" ? "পোশাক বা ফেব্রিক খুঁজুন..." : "Search pieces or fabrics..."}</span>
-                </div>
-                <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">
-                  Find
-                </span>
+                <Search className="w-4 h-4" aria-hidden="true" />
+                <span>{lang === "bn" ? "পোশাক বা ফেব্রিক খুঁজুন" : "Search pieces or fabrics"}</span>
               </button>
 
-              {/* Navigation Links */}
-              <nav className="space-y-1 text-sm tracking-wide">
-                <Link
-                  href="/women"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 font-medium transition-colors"
-                >
-                  <span>{lang === "bn" ? "নারী সমগ্র সম্ভার" : "Women (Full Edit)"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
-                </Link>
-
-                <Link
-                  href="/category/abayas"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 transition-colors"
-                >
-                  <span className="pl-2">{lang === "bn" ? "আবায়া কালেকশন" : "Abayas & Robes"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
-                </Link>
-
-                <Link
-                  href="/category/three-piece-sets"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 transition-colors"
-                >
-                  <span className="pl-2">{lang === "bn" ? "থ্রি পিস সেট" : "Three Piece Sets"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
-                </Link>
-
-                <Link
-                  href="/category/corsets"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 transition-colors"
-                >
-                  <span className="pl-2">{lang === "bn" ? "করসেট ও বেল্ট" : "Corsets & Belts"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
-                </Link>
-
-                <Link
-                  href="/style-finder"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 text-accent-ink dark:text-[#DFCA9B] font-medium transition-colors"
-                >
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" />
-                    <span>{lang === "bn" ? "স্টাইল ফাইন্ডার ✦" : "Nooré Style Finder ✦"}</span>
+              {/* Navigation links, grouped the same way as the desktop menu */}
+              <nav className="space-y-6 text-sm" aria-label="Site">
+                {[
+                  { title: lang === "bn" ? "শপ" : "Shop", links: SHOP_LINKS },
+                  { title: lang === "bn" ? "আবিষ্কার" : "Explore", links: EXPLORE_LINKS },
+                  { title: lang === "bn" ? "সহায়তা" : "Help", links: HELP_LINKS },
+                ].map((group) => (
+                  <div key={group.title}>
+                    <p className="px-3 mb-1 text-[10px] uppercase tracking-[0.16em] text-muted">{group.title}</p>
+                    <ul>
+                      {group.links.map((l) => (
+                        <li key={l.href}>
+                          <Link
+                            href={l.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            aria-current={isActive(l.href) ? "page" : undefined}
+                            className={`flex items-center justify-between px-3 py-2.5 rounded-lg transition-colors hover:bg-surface-2/70 ${
+                              isActive(l.href) ? "bg-surface-2/70 text-accent-ink font-semibold" : "text-text"
+                            }`}
+                          >
+                            <span>{lang === "bn" ? l.bn : l.en}</span>
+                            <ChevronRight className="w-4 h-4 text-muted" aria-hidden="true" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/journal"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 transition-colors"
-                >
-                  <span>{lang === "bn" ? "এটেলিয়ার জার্নাল" : "Atelier Journal"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
-                </Link>
+                ))}
 
                 <Link
                   href="/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 transition-colors"
+                  aria-current={isActive("/wishlist") ? "page" : undefined}
+                  className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-border hover:bg-surface-2/70 transition-colors"
                 >
-                  <span>{lang === "bn" ? "পছন্দের তালিকা" : "Wishlist"}</span>
-                  <span className="text-xs text-muted">({wishlist.length})</span>
-                </Link>
-
-                <Link
-                  href="/track-order"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-3 rounded-lg hover:bg-surface-2/60 transition-colors"
-                >
-                  <span>{lang === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track Order"}</span>
-                  <ChevronRight className="w-4 h-4 text-muted" />
+                  <span className="flex items-center gap-2">
+                    <Heart className="w-4 h-4" aria-hidden="true" />
+                    {lang === "bn" ? "পছন্দের তালিকা" : "Wishlist"}
+                  </span>
+                  <span className="text-xs text-muted">
+                    {wishlist.length} {lang === "bn" ? "টি" : wishlist.length === 1 ? "piece" : "pieces"}
+                  </span>
                 </Link>
               </nav>
             </div>
 
-            {/* Bottom Controls */}
-            <div className="pt-6 border-t border-border/60 space-y-4">
-              <div className="flex items-center justify-between">
+            {/* Preferences and contact */}
+            <div className="pt-6 mt-6 border-t border-border space-y-4">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-xs uppercase tracking-wider text-muted">
-                  {lang === "bn" ? "ভাষা পরিবর্তন:" : "Language:"}
+                  {lang === "bn" ? "ভাষা" : "Language"}
                 </span>
-                <button
-                  onClick={toggleLang}
-                  className="px-3 py-1 rounded-full border border-border text-xs font-medium hover:bg-surface-2"
-                >
-                  {lang === "en" ? "English" : "বাংলা"}
-                </button>
+                <div className="inline-flex p-0.5 rounded-full border border-border bg-bg" role="group" aria-label="Language">
+                  {(["en", "bn"] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => lang !== code && toggleLang()}
+                      aria-pressed={lang === code}
+                      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                        lang === code ? "bg-text text-bg" : "text-muted hover:text-text"
+                      }`}
+                    >
+                      {code === "en" ? "English" : "বাংলা"}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-xs uppercase tracking-wider text-muted">
-                  {lang === "bn" ? "থিম মোড:" : "Appearance:"}
+                  {lang === "bn" ? "থিম" : "Appearance"}
                 </span>
-                <button
-                  onClick={toggleTheme}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border text-xs font-medium hover:bg-surface-2"
-                >
-                  {theme === "light" ? (
-                    <>
-                      <Moon className="w-3.5 h-3.5" />
-                      <span>Dark Noir</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sun className="w-3.5 h-3.5" />
-                      <span>Light Ivory</span>
-                    </>
-                  )}
-                </button>
+                <div className="inline-flex p-0.5 rounded-full border border-border bg-bg" role="group" aria-label="Appearance">
+                  {(["light", "dark"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => theme !== mode && toggleTheme()}
+                      aria-pressed={theme === mode}
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                        theme === mode ? "bg-text text-bg" : "text-muted hover:text-text"
+                      }`}
+                    >
+                      {mode === "light" ? <Sun className="w-3.5 h-3.5" aria-hidden="true" /> : <Moon className="w-3.5 h-3.5" aria-hidden="true" />}
+                      {mode === "light" ? (lang === "bn" ? "লাইট" : "Light") : (lang === "bn" ? "ডার্ক" : "Dark")}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* WhatsApp Concierge direct button */}
+              {/* WhatsApp concierge */}
               <a
                 href="https://wa.me/8801700000000?text=Hi%2C%20I'd%20like%20help%20choosing%20an%20outfit."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-full bg-espresso text-bg dark:bg-[#DFCA9B] dark:text-[#0C0F0E] text-xs uppercase tracking-widest font-semibold shadow-md"
               >
-                <PhoneCall className="w-3.5 h-3.5" />
-                <span>Atelier Concierge</span>
+                <PhoneCall className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{lang === "bn" ? "হোয়াটসঅ্যাপে কথা বলুন" : "Chat on WhatsApp"}</span>
               </a>
-
-              <div className="text-center pt-1">
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-[10px] font-mono text-muted uppercase tracking-widest hover:underline"
-                >
-                  Atelier Admin Portal →
-                </Link>
-              </div>
             </div>
           </div>
         </div>
