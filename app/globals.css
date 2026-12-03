@@ -161,13 +161,18 @@ a {
   color: inherit;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent-ink);
-  outline-offset: 2px;
+:root {
+  --focus-ring: var(--accent-ink);
 }
 
-:root[data-theme="dark"] :focus-visible {
-  outline-color: var(--accent);
+:root[data-theme="dark"] {
+  --focus-ring: var(--accent);
+}
+
+/* Colour comes from a variable so components can still opt out with focus-visible:outline-none */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .sr {
@@ -537,33 +542,66 @@ html.bn .pill {
 
 .wm {
   position: relative;
-  font: 500 clamp(2.9rem, 11vw, 9rem)/1.05 var(--display);
-  letter-spacing: -.02em;
-  white-space: nowrap;
+  line-height: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .wm .m {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding: .04em .02em .12em;
+  padding: 4px 2px 10px;
 }
 
 .wm .m > span {
   display: inline-block;
   transform: translateY(112%);
-  animation: rise .9s var(--ease-out) forwards;
-  animation-delay: calc(.3s + var(--i) * 28ms);
+  animation: rise .9s var(--ease-out) .3s forwards;
 }
 
-.wm .it {
-  font-style: italic;
-  color: var(--accent-ink);
+/* The logo wordmark replaces the typed name; the ink swaps with the theme */
+.wm img,
+.wm-glow img {
+  display: block;
+  width: clamp(240px, 52vw, 560px);
+  height: auto;
+}
+
+.wm .wm-light,
+:root[data-theme="dark"] .wm .wm-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .wm .wm-light {
+  display: block;
+}
+
+.intro-emblem {
+  width: clamp(84px, 11vw, 124px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #F6DEC8 0%, #EBCDB2 100%);
+  box-shadow: 0 10px 30px -14px rgba(31, 42, 35, .45);
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+}
+
+.intro-emblem img {
+  width: 86%;
+  height: auto;
+  margin-bottom: 4%;
+}
+
+.animate-fadeup {
+  animation: fadeup .8s var(--ease-out) .1s both;
 }
 
 .wm-glow {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  translate: -50% 0;
   color: var(--glow);
   filter: blur(22px);
   opacity: 0;
@@ -616,26 +654,6 @@ html.bn .tag {
   min-height: 44px;
 }
 
-.next-btn {
-  font: 600 .74rem/1 var(--body);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  padding: 12px 22px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 18px rgba(0,0,0,.15);
-  transition: transform .2s var(--ease-out), opacity .2s;
-  animation: fadeup .6s var(--ease-out) 1.4s both;
-}
-
-.next-btn:hover {
-  transform: scale(1.05);
-}
-
 .stars {
   position: absolute;
   inset: 0;
@@ -658,6 +676,19 @@ html.bn .tag {
 @keyframes fadeup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes glow { 0% { opacity: 0; } 40% { opacity: .8; } 100% { opacity: var(--glowo); } }
 @keyframes tw { 50% { opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wm .m > span,
+  .rule,
+  .tag,
+  .wm-glow,
+  .animate-fadeup {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+  .wm-glow { opacity: var(--glowo); }
+}
 
 /* ANNOUNCEMENT BAR */
 .bar {

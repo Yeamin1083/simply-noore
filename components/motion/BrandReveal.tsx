@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { assetPath } from "@/lib/utils";
 
@@ -127,8 +126,6 @@ export function BrandReveal() {
 
   if (!isPlaying) return null;
 
-  const title = "Simply Nooré";
-
   return (
     <div
       className={`intro ${isLeaving ? "leave" : ""} ${isFast ? "fast" : ""}`}
@@ -150,39 +147,45 @@ export function BrandReveal() {
       </div>
 
       <div className="intro-inner" style={{ pointerEvents: "auto" }}>
-        {/* Animated Brand Avatar placed seamlessly above the title */}
-        <div className="mb-3 sm:mb-4 flex justify-center">
-          <div className="w-20 h-16 sm:w-28 sm:h-22 md:w-32 md:h-26 flex items-center justify-center transform transition-transform duration-500 hover:scale-105">
-            <Image
-              src={assetPath("/brand-avatar-waving-transparent.gif")}
-              alt="Simply Nooré Emblem"
-              width={180}
-              height={150}
-              priority
-              unoptimized
-              className="w-full h-full object-contain filter drop-shadow-[0_4px_12px_rgba(31,42,35,0.15)] animate-fadeup"
+        {/* Brand emblem: the logo figure on its own sand ground */}
+        <div className="mb-4 sm:mb-5 flex justify-center">
+          <div className="intro-emblem animate-fadeup">
+            <img
+              src={assetPath("/logo/figure-dark.png")}
+              alt=""
+              width={560}
+              height={465}
+              decoding="async"
             />
           </div>
         </div>
 
-        {/* Glow copy */}
-        <div className="wm-glow wm" aria-hidden="true">
-          <span>Simply </span>
-          <span style={{ fontStyle: "italic" }}>Nooré</span>
+        {/* Glow copy of the wordmark (only visible in dark mode, as before) */}
+        <div className="wm-glow" aria-hidden="true">
+          <img src={assetPath("/logo/wordmark-light.png")} alt="" width={880} height={192} />
         </div>
 
-        {/* Masked rise characters */}
-        <div className="wm" aria-hidden="true">
-          {title.split("").map((char, idx) => {
-            const isItalic = idx >= 7;
-            return (
-              <span key={idx} className={`m ${isItalic ? "it" : ""}`}>
-                <span style={{ "--i": idx } as React.CSSProperties}>
-                  {char === " " ? "\u00A0" : char}
-                </span>
-              </span>
-            );
-          })}
+        {/* The logo wordmark rises from a mask, like the original letter rise */}
+        <div className="wm">
+          <span className="m">
+            <span>
+              <img
+                className="wm-dark"
+                src={assetPath("/logo/wordmark-dark.png")}
+                alt="Simply Nooré"
+                width={880}
+                height={192}
+              />
+              <img
+                className="wm-light"
+                src={assetPath("/logo/wordmark-light.png")}
+                alt=""
+                aria-hidden="true"
+                width={880}
+                height={192}
+              />
+            </span>
+          </span>
         </div>
 
         {/* Drawing hairline */}
@@ -191,21 +194,6 @@ export function BrandReveal() {
         {/* Tagline */}
         <p className="tag">Modesty, Redefined.</p>
 
-        {/* Enter Atelier Interactive Pill */}
-        <div className="mt-8 flex items-center justify-center gap-4">
-          {/* <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              finishReveal(true);
-            }}
-            className="next-btn group cursor-pointer"
-            aria-label="Enter Atelier"
-          >
-            <span>Enter Atelier</span>
-            <span className="plus transition-transform group-hover:translate-x-1">→</span>
-          </button> */}
-        </div>
       </div>
 
       {/* Bottom corner controls */}
